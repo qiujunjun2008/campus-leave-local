@@ -101,7 +101,7 @@
     .add-course button{border:0;border-radius:8px;background:var(--teal);color:#fff;padding:0 14px}
     .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
     .toggle-row input{width:20px;height:20px;accent-color:var(--teal)}
-    .file-area{padding:14px 18px;border-bottom:1px solid var(--line)}
+    .file-area{padding:14px 18px;border-bottom:1px solid var(--line)}.file-input-hidden{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
     .file-pick{border:0;background:transparent;color:var(--teal-dark);font-size:15px;padding:12px 0}
     .file-item{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-size:13px;color:#666}
     .file-item button{border:0;background:transparent;color:#d66;font-size:13px}
@@ -344,9 +344,12 @@
       ${field("年级","grade",p.grade)}
       ${field("宿舍楼","dormBuilding",p.dormBuilding)}
       ${field("房间号","roomNumber",p.roomNumber)}
+      ${isDorm?field("床位","bedNumber",p.bedNumber):""}
       ${field("手机号","phone",p.phone,"tel")}
       ${field("辅导员姓名","counselorName",p.counselorName)}
-      ${isDorm?`<div class="form-note">当前为仅住宿请假模式，仅记录住宿相关申请信息。</div>`:`<div class="form-section-title">请假信息</div>
+      ${isDorm?`<div class="form-note">当前为仅住宿请假模式，仅记录本机填写的住宿申请信息，不会连接学校系统。</div>
+      <div class="form-section-title">请假说明</div>
+      <div class="field field-stack"><textarea name="reason" id="reason" maxlength="666" placeholder="请输入请假说明">${esc(a.reason||"")}</textarea><div class="counter"><span id="reasonCount">${(a.reason||"").length}</span>/666</div></div>`:`<div class="form-section-title">请假信息</div>
       <div class="form-note">此处为本地模拟申请。原版事假流程可能需要线下联系辅导员确认；本地版本不会发起真实审批。</div>
       ${selectField("请假类型","leaveType",a.leaveType||"事假",["事假","病假","公假","其他"],true)}`}
       <div class="form-section-title">请假时间</div>
@@ -359,7 +362,7 @@
       <div class="form-section-title">请假原因</div>
       <div class="field field-stack"><textarea name="reason" id="reason" maxlength="666" placeholder="请输入请假原因">${esc(a.reason||"")}</textarea><div class="counter"><span id="reasonCount">${(a.reason||"").length}</span>/666</div></div>
       <div class="form-section-title">附件（最多 9 个）</div>
-      <div class="file-area"><input type="file" id="fileInput" multiple class="hidden" accept=".jpg,.jpeg,.png,.doc,.docx,.pdf,.xls,.xlsx,.ppt,.pptx">
+      <div class="file-area"><input type="file" id="fileInput" multiple class="file-input-hidden" accept=".jpg,.jpeg,.png,.doc,.docx,.pdf,.xls,.xlsx,.ppt,.pptx">
         <button type="button" class="file-pick" data-action="pick-files">⊕ 点击上传</button>
         <div id="fileList">${attachments.map(f=>`<div class="file-item"><span>📎 ${esc(f.name)}</span><button type="button" data-action="remove-file" data-file="${f.id}">移除</button></div>`).join("")}</div>
         <div class="small" style="color:#d4a24c">支持 jpg、png、doc、docx、pdf、xls、xlsx、ppt、pptx；单个文件不超过 20MB。</div>
@@ -377,8 +380,6 @@
       ${isDorm?`<div class="toggle-row"><span>仅住宿请假</span><span style="color:#999">已选择</span></div>`:
         `${selectField("是否请住宿假","stayOvernight",a.stayOvernight?"是":"否",["否","是"],true)}`}
       <div id="dormFields" class="${(isDorm||a.stayOvernight)?"":"hidden"}">
-        ${field("宿舍楼","dormBuilding",p.dormBuilding)}
-        ${field("房间号","roomNumber",p.roomNumber)}
         ${field("床位","bedNumber",p.bedNumber)}
       </div>
       <div class="form-note">本地模式：保存或提交仅会写入当前浏览器的本地存储，不会上传、通知或生成学校正式审批凭证。</div>
@@ -417,7 +418,7 @@
         ${row("班级",p.className)}${row("年级",p.grade)}${row("辅导员姓名",p.counselorName)}${row("宿舍楼",p.dormBuilding)}${row("房间号",p.roomNumber)}${row("床位",p.bedNumber)}${row("手机号",p.phone)}</div>
       <div class="detail-group"><div class="detail-heading">请假信息</div>
         ${row("请假类型",a.leaveType)}${row("开始时间",fmtDate(a.start))}${row("结束时间",fmtDate(a.end))}
-        ${row("请假时长",duration(a.start,a.end))}${row("知会任课老师",(a.courses||[]).join("、"))}${row("请假原因",a.reason)}</div>
+        ${row("请假时长",a.start&&a.end?duration(a.start,a.end):"未填写")}${row("知会任课老师",(a.courses||[]).join("、"))}${row("请假原因",a.reason)}</div>
       ${a.mode==="学生请假"?`<div class="detail-group"><div class="detail-heading">外出信息</div>
         ${row("是否外出",a.isOut?"是":"否")}${a.isOut?row("外出类型",a.travelType)+row("出行省份",a.province)+row("出行城市",a.city)+row("紧急联系人",a.emergencyName)+row("紧急联系方式",a.emergencyPhone):""}</div>`:""}
       <div class="detail-group"><div class="detail-heading">其他</div>${row("是否请住宿假",a.stayOvernight?"是":"否")}
@@ -538,7 +539,7 @@
       form.addEventListener("change",e=>{
         if(e.target.id==="isOut")$("#outFields").classList.toggle("hidden",e.target.value!=="是");
         if(e.target.id==="stayOvernight")$("#dormFields").classList.toggle("hidden",e.target.value!=="是");
-        if(e.target.id==="fileInput")handleFiles(e.target.files);
+        if(e.target.id==="fileInput"){const input=e.target;handleFiles(input.files).finally(()=>{input.value="";});}
       });
     }
     const filter=$("#listFilter");if(filter)filter.onchange=()=>{state.filter=filter.value;render();};
@@ -581,8 +582,8 @@
     const form=$("#leaveForm");if(!form)return;
     const data=readForm();
     if(!data.name){showToast("请填写申请人姓名");$("#name")?.focus();return;}
-    if(!data.start||!data.end||new Date(data.end)<=new Date(data.start)){showToast("结束时间必须晚于开始时间");$("#start")?.focus();return;}
-    if(submit&&!data.reason.trim()&&data.mode==="学生请假"){showToast("请填写请假原因");$("#reason")?.focus();return;}
+    if(data.mode==="学生请假"&&(!data.start||!data.end||new Date(data.end)<=new Date(data.start))){showToast("结束时间必须晚于开始时间");$("#start")?.focus();return;}
+    if(submit&&!data.reason.trim()){showToast(data.mode==="学生请假"?"请填写请假原因":"请填写请假说明");$("#reason")?.focus();return;}
     if(data.isOut&&(!data.emergencyName||!data.emergencyPhone)){showToast("请填写紧急联系人及联系方式");return;}
     state.profile={...state.profile,...data.profile};
     data.status=submit?"本地模拟：待审核":"草稿";
@@ -596,7 +597,7 @@
   loadState();
   render();
   if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-    window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+    window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));
   }
 })();
 </script>
