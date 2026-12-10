@@ -298,7 +298,7 @@
   function appCard(a){
     return `<article class="card" data-action="detail" data-id="${a.id}">
       <div class="card-row"><div class="card-title">请假时间：${esc(fmtDate(a.start))} - ${esc(fmtDate(a.end))}</div>
-        <span class="status ${statusClass(a.status)}">${esc(a.status==="本地模拟：待审核"?"待审核":a.status==="本地模拟：已通过"?"已通过（模拟）":a.status==="本地模拟：已拒绝"?"已拒绝（模拟）":"草稿")}</span></div>
+        <span class="status ${statusClass(a.status)}">${esc(a.status==="本地模拟：待审核"?"待审核（模拟）":a.status==="本地模拟：已通过"?"完成（模拟）":a.status==="本地模拟：已拒绝"?"未通过（模拟）":"草稿")}</span></div>
       <div style="margin-top:8px;font-size:14px;line-height:1.8;color:#777">
         姓名：${esc(a.profile?.name||"未填写")}<br>
         请假类型：${esc(a.leaveType||a.mode)}<br>
@@ -318,7 +318,7 @@
     });
     return `<div class="page"><div class="list-filter"><select class="filter-select" id="listFilter">${options.map(x=>`<option ${state.filter===x?"selected":""}>${x}</option>`).join("")}</select></div>
       <div class="list-wrap">${list.length?list.map(appCard).join(""):`<div class="empty-state"><div class="empty-icon">▱</div>暂无申请记录，请点击右下方 + 申请</div>`}</div>
-      <button class="fab" data-action="mode">＋</button></div>`;
+      <button class="fab" data-action="new-application">＋</button></div>`;
   }
   function field(label,name,value="",type="text",required=false,placeholder=""){
     return `<div class="field"><label for="${name}" class="${required?"required":""}">${label}</label>
@@ -353,8 +353,8 @@
       <div class="form-note">此处为本地模拟申请。原版事假流程可能需要线下联系辅导员确认；本地版本不会发起真实审批。</div>
       ${selectField("请假类型","leaveType",a.leaveType||"事假",["事假","病假","公假","其他"],true)}`}
       <div class="form-section-title">请假时间</div>
-      <div class="field"><label class="required">开始时间</label><input name="start" type="datetime-local" value="${esc(a.start||nowLocal())}" required></div>
-      <div class="field"><label class="required">结束时间</label><input name="end" type="datetime-local" value="${esc(a.end||plusHours(2))}" required></div>
+      <div class="field"><label for="start" class="required">开始时间</label><input id="start" name="start" type="datetime-local" value="${esc(a.start||nowLocal())}" required></div>
+      <div class="field"><label for="end" class="required">结束时间</label><input id="end" name="end" type="datetime-local" value="${esc(a.end||plusHours(2))}" required></div>
       <div class="field"><label>请假时长</label><span id="durationValue" style="color:#999;flex:1">${esc(duration(a.start||nowLocal(),a.end||plusHours(2)))}</span></div>
       ${isDorm?"":`<div class="form-section-title">知会任课老师</div>
       <div class="course-area"><div class="chips" id="courseChips">${courses.map(c=>`<button type="button" class="chip selected" data-action="remove-course" data-course="${esc(c)}">${esc(c)}　×</button>`).join("")}</div>
@@ -380,7 +380,7 @@
       ${isDorm?`<div class="toggle-row"><span>仅住宿请假</span><span style="color:#999">已选择</span></div>`:
         `${selectField("是否请住宿假","stayOvernight",a.stayOvernight?"是":"否",["否","是"],true)}`}
       <div id="dormFields" class="${(isDorm||a.stayOvernight)?"":"hidden"}">
-        ${field("床位","bedNumber",p.bedNumber)}
+        ${isDorm?"":field("床位","bedNumber",p.bedNumber)}
       </div>
       <div class="form-note">本地模式：保存或提交仅会写入当前浏览器的本地存储，不会上传、通知或生成学校正式审批凭证。</div>
     </form>
@@ -424,6 +424,10 @@
       <div class="detail-group"><div class="detail-heading">其他</div>${row("是否请住宿假",a.stayOvernight?"是":"否")}
         ${row("附件",(a.attachments||[]).length+" 个")}${(a.attachments||[]).map(f=>`<div class="detail-row"><div class="key">附件</div><button class="text-link" data-action="open-file" data-file="${f.id}">${esc(f.name)}</button></div>`).join("")}</div>
       <div class="detail-group"><div class="detail-heading">流程流转信息</div>
+        <div class="table-scroll"><table class="flow-table"><thead><tr><th>节点</th><th>分配人</th><th>审核人</th><th>发起时间</th><th>处理时间</th><th>意见（建议）</th><th>结果</th></tr></thead><tbody>
+          <tr><td>学生申请</td><td>${esc(p.college||"本地资料")} ${esc(p.name||"申请人")}</td><td>${esc(p.college||"本地资料")} ${esc(p.name||"申请人")}</td><td>${esc(fmtDate(a.createdAt))}</td><td>${esc(fmtDate(a.createdAt))}</td><td>${draft?"草稿":"已提交"}</td><td>${draft?"未提交":"已提交"}</td></tr>
+          ${draft?"":`<tr><td>辅导员审核</td><td>${esc(p.college||"本地资料")} ${esc(p.counselorName||"本地模拟审核人")}</td><td>${esc(p.college||"本地资料")} ${esc(p.counselorName||"本地模拟审核人")}</td><td>${esc(fmtDate(a.createdAt))}</td><td>${approved||rejected?esc(fmtDate(a.updatedAt)):"待处理"}</td><td>${approved?"同意学生请假。":rejected?"本地模拟未通过。":"待审核"}</td><td>${approved?"已通过":rejected?"已拒绝":"处理中"}</td></tr>`}
+        </tbody></table></div>
         <div class="timeline">
           <div class="timeline-step"><div class="timeline-title">学生申请</div><div class="timeline-text">状态：${draft?"草稿":"已提交（本地）"}<br>申请人：${esc(p.name||"未填写")}<br>记录时间：${fmtDate(a.createdAt)}</div></div>
           ${draft?`<div class="timeline-step pending"><div class="timeline-title">辅导员审核（模拟）</div><div class="timeline-text">草稿尚未提交，不进入模拟审核流程。</div></div>`:
@@ -471,14 +475,17 @@
       }
       const action=target.dataset.action;
       if(action==="home"){state.page="home";state.tab="today";render();}
-      if(action==="back"){if(state.page==="form")state.page="mode";else if(state.page==="detail")state.page="applications";else if(state.page==="settings")state.page="profile";else state.page="home";render();}
+      if(action==="back"){if(state.page==="form")state.page="applications";else if(state.page==="detail")state.page="applications";else if(state.page==="settings")state.page="profile";else state.page="home";render();}
       if(action==="close"){state.page="home";state.tab="today";render();}
       if(action==="mode"){state.page="mode";render();}
       if(action==="applications"){state.page="applications";state.tab="applications";render();}
       if(action==="settings"){state.page="settings";render();}
       if(action==="new-student"||action==="new-dorm"){
         state.currentMode=action==="new-student"?"学生请假":"仅住宿请假";
-        state.editing=makeNewApplication(state.currentMode);state.page="form";render();
+        state.page="applications";state.filter="全部";render();
+      }
+      if(action==="new-application"){
+        state.editing=makeNewApplication(state.currentMode||"学生请假");state.page="form";render();
       }
       if(action==="detail"){state.detailID=target.dataset.id;state.page="detail";render();}
       if(action==="toast")showToast(target.dataset.message||"暂未开放");
