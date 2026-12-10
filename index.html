@@ -589,7 +589,9 @@
   function saveForm(submit){
     const form=$("#leaveForm");if(!form)return;
     const data=readForm();
-    if(!data.name){showToast("请填写申请人姓名");$("#name")?.focus();return;}
+    const applicantName=String(data.profile?.name||"").trim();
+    if(!applicantName){showToast("请填写申请人姓名");$("#name")?.focus();return;}
+    data.profile.name=applicantName;
     if((data.mode==="学生请假"&&(!data.start||!data.end))||(data.start&&data.end&&new Date(data.end)<=new Date(data.start))){showToast("结束时间必须晚于开始时间");$("#start")?.focus();return;}
     if(submit&&!data.reason.trim()){showToast(data.mode==="学生请假"?"请填写请假原因":"请填写请假说明");$("#reason")?.focus();return;}
     if(data.isOut&&(!data.emergencyName||!data.emergencyPhone)){showToast("请填写紧急联系人及联系方式");return;}
