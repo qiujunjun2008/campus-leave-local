@@ -37,7 +37,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .quick-item{border:0;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;gap:9px;padding:0;min-width:0;font-size:14px;white-space:nowrap}
 .quick-icon{height:55px;width:55px;border-radius:16px;background:#fff;display:grid;place-items:center;color:#fff}
 .quick-icon svg{width:32px;height:32px}
-.quick-icon.blue svg{color:#5378d8}
+.quick-icon.blue svg{color:#5378d8}.quick-icon.orange,.quick-icon.purple,.quick-icon.coral{font-size:30px;line-height:1}
 .quick-icon.orange svg{color:#e8a43c}
 .quick-icon.purple svg{color:#9a58d7}
 .quick-icon.coral svg{color:#e78657}
@@ -78,7 +78,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .application-row{display:flex;align-items:center;gap:6px;font-size:14px;line-height:1.55}
 .application-row .key{width:88px;flex:none;color:#999}
 .application-row .value{min-width:0;flex:1;color:#222;overflow-wrap:anywhere}
-.application-status{min-width:54px;text-align:right;color:#9fc18a;font-size:14px}
+.application-status{min-width:96px;text-align:right;color:#9fc18a;font-size:11px;line-height:1.25}
 .detail-chip{border:0;border-radius:18px;background:#54c0c4;color:#fff;padding:5px 13px;font-size:13px;white-space:nowrap}
 .empty-list{min-height:55vh;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#999;font-size:17px;gap:18px}
 .empty-list svg{width:92px;height:92px;color:#d8d8d8}
@@ -96,7 +96,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .form-input::placeholder{color:#b7b7b7}
 .form-input[readonly]{cursor:pointer}
 .form-row .chevron{color:#999;font-size:24px;line-height:1;padding-left:4px}
-.form-value{flex:1;min-width:0;font-size:16px;color:#222;padding:14px 0;text-align:left}
+.form-value{border:0;background:transparent;flex:1;min-width:0;font-size:16px;color:#222;padding:14px 0;text-align:left;cursor:pointer}
 .form-value.placeholder{color:#aaa}
 .duration-row .form-value{color:#999}
 .form-textarea-wrap{position:relative;padding:0 20px 16px;background:#fff}
