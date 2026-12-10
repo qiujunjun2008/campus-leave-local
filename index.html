@@ -361,7 +361,7 @@
         <div class="add-course"><input id="courseInput" placeholder="输入课程或任课老师"><button type="button" data-action="add-course">添加</button></div></div>
       <div class="form-section-title">请假原因</div>
       <div class="field field-stack"><textarea name="reason" id="reason" maxlength="666" placeholder="请输入请假原因">${esc(a.reason||"")}</textarea><div class="counter"><span id="reasonCount">${(a.reason||"").length}</span>/666</div></div>
-      <div class="form-section-title">附件（最多 9 个）</div>
+      <div class="form-section-title">附件（<span id="fileCount">${attachments.length}</span>/9）</div>
       <div class="file-area"><input type="file" id="fileInput" multiple class="file-input-hidden" accept=".jpg,.jpeg,.png,.doc,.docx,.pdf,.xls,.xlsx,.ppt,.pptx">
         <button type="button" class="file-pick" data-action="pick-files">⊕ 点击上传</button>
         <div id="fileList">${attachments.map(f=>`<div class="file-item"><span>📎 ${esc(f.name)}</span><button type="button" data-action="remove-file" data-file="${f.id}">移除</button></div>`).join("")}</div>
@@ -384,7 +384,7 @@
       </div>
       <div class="form-note">本地模式：保存或提交仅会写入当前浏览器的本地存储，不会上传、通知或生成学校正式审批凭证。</div>
     </form>
-    <div class="form-actions"><button class="submit-btn" data-action="submit-form" type="button">提交本地申请</button><button class="draft-btn" data-action="save-draft" type="button">保存草稿</button></div>`;
+    <div class="form-actions"><button class="submit-btn" data-action="submit-form" type="button">提交</button><button class="draft-btn" data-action="save-draft" type="button">保存草稿</button></div>`;
   }
   function readForm(){
     const form=$("#leaveForm"),fd=new FormData(form);
@@ -584,12 +584,13 @@
     container.innerHTML=(state.editing.attachments||[]).map(f=>
       `<div class="file-item"><span>📎 ${esc(f.name)}</span><button type="button" data-action="remove-file" data-file="${f.id}">移除</button></div>`
     ).join("");
+    const count=$("#fileCount");if(count)count.textContent=(state.editing.attachments||[]).length;
   }
   function saveForm(submit){
     const form=$("#leaveForm");if(!form)return;
     const data=readForm();
     if(!data.name){showToast("请填写申请人姓名");$("#name")?.focus();return;}
-    if(data.mode==="学生请假"&&(!data.start||!data.end||new Date(data.end)<=new Date(data.start))){showToast("结束时间必须晚于开始时间");$("#start")?.focus();return;}
+    if((data.mode==="学生请假"&&(!data.start||!data.end))||(data.start&&data.end&&new Date(data.end)<=new Date(data.start))){showToast("结束时间必须晚于开始时间");$("#start")?.focus();return;}
     if(submit&&!data.reason.trim()){showToast(data.mode==="学生请假"?"请填写请假原因":"请填写请假说明");$("#reason")?.focus();return;}
     if(data.isOut&&(!data.emergencyName||!data.emergencyPhone)){showToast("请填写紧急联系人及联系方式");return;}
     state.profile={...state.profile,...data.profile};
