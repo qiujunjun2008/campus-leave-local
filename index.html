@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#3654e8">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -20,7 +20,7 @@
       --safe-bottom:env(safe-area-inset-bottom,0px);
     }
     *{box-sizing:border-box}
-    html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+    html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);-webkit-text-size-adjust:100%;
       font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif}
     body{padding-bottom:calc(68px + var(--safe-bottom))}
     button,input,textarea,select{font:inherit}
@@ -83,13 +83,13 @@
     .form-section-title{background:#f7f7f7;padding:14px 18px;color:#999;font-size:15px}
     .form-note{padding:13px 18px;color:#d69a62;background:#fffaf1;font-size:14px;line-height:1.7}
     .field{min-height:54px;padding:10px 17px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;background:#fff}
-    .field label{width:112px;flex:0 0 112px;font-size:15px;color:#292929}
+    .field label{width:112px;flex:0 0 112px;font-size:15px;color:#292929;cursor:text}
     .field label.required:before{content:"*";color:#d34b4b;margin-right:4px}
-    .field input,.field select{border:0;outline:0;min-width:0;flex:1;background:transparent;color:#222;font-size:15px}
+    .field input,.field select{border:0;outline:0;min-width:0;min-height:42px;flex:1;width:100%;background:transparent;color:#222;font-size:16px;line-height:1.35;padding:4px 0;-webkit-appearance:none;appearance:none;border-radius:0;touch-action:manipulation;pointer-events:auto}
     .field input::placeholder,.field textarea::placeholder{color:#b2b2b2}
     .field select{color:#999;appearance:auto}
-    .field textarea{border:0;outline:0;resize:vertical;min-height:125px;width:100%;font-size:15px;line-height:1.6}
-    .field-stack{display:block;padding:13px 18px}
+    .field textarea{border:0;outline:0;resize:vertical;min-height:125px;width:100%;font-size:16px;line-height:1.6;touch-action:manipulation;pointer-events:auto}
+    .field-stack{display:block;padding:13px 18px}.field:focus-within{border-bottom-color:#55bfc0;background:#fff}
     .field-stack .stack-label{font-size:15px;margin-bottom:9px}
     .counter{text-align:right;color:#999;font-size:12px}
     .course-area{padding:14px 18px;border-bottom:1px solid var(--line)}
@@ -112,7 +112,7 @@
     .detail-group{padding:16px 18px;border-bottom:8px solid #f7f7f7}
     .detail-heading{font-size:17px;font-weight:600;margin-bottom:13px}
     .detail-row{display:grid;grid-template-columns:112px 1fr;gap:8px;padding:8px 0;font-size:14px;line-height:1.45}
-    .detail-row .key{color:#999}
+    .detail-row .key{color:#999}.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.flow-table{border-collapse:collapse;min-width:720px;width:100%;font-size:12px}.flow-table th,.flow-table td{border:1px solid #d7d7d7;padding:8px 7px;text-align:left;vertical-align:top;line-height:1.5}.flow-table th{background:#eef0fa;font-weight:500}
     .timeline{border-left:2px solid #e7e7e7;margin:15px 0 0 12px;padding-left:23px}
     .timeline-step{position:relative;padding:0 0 24px}
     .timeline-step:before{content:"✓";position:absolute;left:-34px;top:0;width:22px;height:22px;border-radius:50%;
@@ -242,7 +242,7 @@
     </header>`;
   }
   function bottomNav(){
-    const items=[["today","今日","⌂"],["applications","申请","▤"],["profile","我的","◉"]];
+    const items=[["today","今日","⌂"],["messages","讯息","◌"],["services","服务","▦"],["campus","校园","⌂"],["profile","我的","◉"]];
     return `<nav class="bottom-nav">${items.map(([id,label,icon])=>`
       <button class="nav-item ${state.tab===id?"active":""}" data-tab="${id}">
         <span class="nav-icon">${icon}</span><span>${label}</span>
@@ -253,19 +253,19 @@
     let html="";
     if(state.page==="home") html=renderHome();
     else if(state.page==="mode") html=navBar("学生请假")+renderMode();
-    else if(state.page==="form") html=navBar("填写申请")+renderForm();
+    else if(state.page==="form") html=navBar("查看申请")+renderForm();
     else if(state.page==="applications") html=navBar("申请")+renderApplications();
     else if(state.page==="detail") html=navBar("查看申请")+renderDetail();
     else if(state.page==="profile") html=navBar("个人资料")+renderProfile();
     else if(state.page==="settings") html=navBar("隐私与设置")+renderSettings();
     app.innerHTML=html;
-    if(state.page==="home"||state.page==="applications"||state.page==="profile") app.insertAdjacentHTML("beforeend",bottomNav());
+    if(state.page==="home"||state.page==="profile") app.insertAdjacentHTML("beforeend",bottomNav());
     bindPageEvents();
   }
   function renderHome(){
     const recent=state.applications.slice(0,2);
     return `<section class="hero">
-      <div class="hero-title">本地校园服务</div>
+      <div class="hero-title">深圳信息职业技术大学</div>
       <div class="searchbox"><span>⌕</span><span>搜索应用名称</span></div>
       <div class="quick-grid">
         <button class="quick" data-action="mode"><span class="quick-icon">◷</span><span>学生请假</span></button>
@@ -275,11 +275,12 @@
       </div>
     </section>
     <section class="panel">
-      <div class="section-head"><h2>我的申请</h2><button class="text-link" data-action="applications">更多 ›</button></div>
-      ${recent.length?recent.map(appCard).join(""):`<div class="empty-card">
-        <div>▢　近 7 天暂无申请</div>
-        <div style="margin-top:8px">你可以创建一条本地模拟申请　<strong data-action="mode">创建申请</strong></div>
-      </div>`}
+      <div class="section-head"><h2>我的日程</h2><button class="text-link" data-action="toast" data-message="本地请假版本暂未模拟校园日程">更多 ›</button></div>
+      <div class="empty-card">
+        <div>▢　近 7 天暂无日程 <strong style="float:right" data-action="toast" data-message="日程模块暂未开放">创建日程</strong></div>
+        <div style="margin-top:8px">您可以尝试添加一个校园团队日程</div>
+      </div>
+      <div class="privacy-card">🔒 本地请假模拟：个人资料、申请记录和附件仅保存在当前设备。</div>
       <div class="privacy-card">🔒 本地模式已启用：申请资料只保存在当前设备，不会提交到学校系统。</div>
     </section>`;
   }
@@ -320,11 +321,11 @@
       <button class="fab" data-action="mode">＋</button></div>`;
   }
   function field(label,name,value="",type="text",required=false,placeholder=""){
-    return `<div class="field"><label class="${required?"required":""}">${label}</label>
-      <input name="${name}" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder||"请输入"+label)}" ${required?"required":""}></div>`;
+    return `<div class="field"><label for="${name}" class="${required?"required":""}">${label}</label>
+      <input id="${name}" name="${name}" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder||"请输入"+label)}" ${required?"required":""}></div>`;
   }
   function selectField(label,name,value,options,required=false){
-    return `<div class="field"><label class="${required?"required":""}">${label}</label><select name="${name}" ${required?"required":""}>
+    return `<div class="field"><label for="${name}" class="${required?"required":""}">${label}</label><select id="${name}" name="${name}" ${required?"required":""}>
       <option value="">请选择</option>${options.map(o=>`<option value="${esc(o)}" ${value===o?"selected":""}>${esc(o)}</option>`).join("")}</select></div>`;
   }
   function renderForm(){
@@ -341,6 +342,8 @@
       ${field("专业名称","major",p.major)}
       ${field("班级名称","className",p.className)}
       ${field("年级","grade",p.grade)}
+      ${field("宿舍楼","dormBuilding",p.dormBuilding)}
+      ${field("房间号","roomNumber",p.roomNumber)}
       ${field("手机号","phone",p.phone,"tel")}
       ${field("辅导员姓名","counselorName",p.counselorName)}
       ${isDorm?`<div class="form-note">当前为仅住宿请假模式，仅记录住宿相关申请信息。</div>`:`<div class="form-section-title">请假信息</div>
@@ -354,7 +357,7 @@
       <div class="course-area"><div class="chips" id="courseChips">${courses.map(c=>`<button type="button" class="chip selected" data-action="remove-course" data-course="${esc(c)}">${esc(c)}　×</button>`).join("")}</div>
         <div class="add-course"><input id="courseInput" placeholder="输入课程或任课老师"><button type="button" data-action="add-course">添加</button></div></div>
       <div class="form-section-title">请假原因</div>
-      <div class="field field-stack"><textarea name="reason" id="reason" maxlength="1000" placeholder="请输入请假原因">${esc(a.reason||"")}</textarea><div class="counter"><span id="reasonCount">${(a.reason||"").length}</span>/1000</div></div>
+      <div class="field field-stack"><textarea name="reason" id="reason" maxlength="666" placeholder="请输入请假原因">${esc(a.reason||"")}</textarea><div class="counter"><span id="reasonCount">${(a.reason||"").length}</span>/666</div></div>
       <div class="form-section-title">附件（最多 9 个）</div>
       <div class="file-area"><input type="file" id="fileInput" multiple class="hidden" accept=".jpg,.jpeg,.png,.doc,.docx,.pdf,.xls,.xlsx,.ppt,.pptx">
         <button type="button" class="file-pick" data-action="pick-files">⊕ 点击上传</button>
@@ -362,7 +365,7 @@
         <div class="small" style="color:#d4a24c">支持 jpg、png、doc、docx、pdf、xls、xlsx、ppt、pptx；单个文件不超过 20MB。</div>
       </div>
       <div class="form-section-title">外出信息</div>
-      <div class="toggle-row"><span>是否外出</span><input type="checkbox" name="isOut" id="isOut" ${a.isOut?"checked":""}></div>
+      ${selectField("是否外出","isOut",a.isOut?"是":"否",["否","是"],true)}
       <div id="outFields" class="${a.isOut?"":"hidden"}">
         ${selectField("外出类型","travelType",a.travelType||"深圳市内",["深圳市内","广东省内","省外"])}
         ${field("出行省份","province",a.province||"")}
@@ -372,7 +375,7 @@
       </div>`}
       <div class="form-section-title">住宿信息</div>
       ${isDorm?`<div class="toggle-row"><span>仅住宿请假</span><span style="color:#999">已选择</span></div>`:
-        `<div class="toggle-row"><span>是否请住宿假</span><input type="checkbox" name="stayOvernight" id="stayOvernight" ${a.stayOvernight?"checked":""}></div>`}
+        `${selectField("是否请住宿假","stayOvernight",a.stayOvernight?"是":"否",["否","是"],true)}`}
       <div id="dormFields" class="${(isDorm||a.stayOvernight)?"":"hidden"}">
         ${field("宿舍楼","dormBuilding",p.dormBuilding)}
         ${field("房间号","roomNumber",p.roomNumber)}
@@ -394,9 +397,9 @@
     return {
       ...state.editing, id:state.editing.id, mode:state.editing.mode, profile:p,
       leaveType:get("leaveType")||"住宿请假",start:get("start"),end:get("end"),
-      reason:get("reason"),isOut:checked("isOut"),travelType:get("travelType"),
+      reason:get("reason"),isOut:get("isOut")==="是",travelType:get("travelType"),
       province:get("province"),city:get("city"),emergencyName:get("emergencyName"),
-      emergencyPhone:get("emergencyPhone"),stayOvernight:state.editing.mode==="仅住宿请假"?true:checked("stayOvernight"),
+      emergencyPhone:get("emergencyPhone"),stayOvernight:state.editing.mode==="仅住宿请假"?true:get("stayOvernight")==="是",
       courses:state.editing.courses||[],attachments:state.editing.attachments||[]
     };
   }
@@ -411,7 +414,7 @@
         <div class="form-note">本地模拟记录，不代表学校审批结果，也不会通知学校或辅导员。</div></div>
       <div class="detail-group"><div class="detail-heading">请假人信息</div>
         ${row("学号",p.studentNumber)}${row("姓名",p.name)}${row("学院",p.college)}${row("专业",p.major)}
-        ${row("班级",p.className)}${row("年级",p.grade)}${row("宿舍楼",p.dormBuilding)}${row("房间号",p.roomNumber)}${row("手机号",p.phone)}</div>
+        ${row("班级",p.className)}${row("年级",p.grade)}${row("辅导员姓名",p.counselorName)}${row("宿舍楼",p.dormBuilding)}${row("房间号",p.roomNumber)}${row("床位",p.bedNumber)}${row("手机号",p.phone)}</div>
       <div class="detail-group"><div class="detail-heading">请假信息</div>
         ${row("请假类型",a.leaveType)}${row("开始时间",fmtDate(a.start))}${row("结束时间",fmtDate(a.end))}
         ${row("请假时长",duration(a.start,a.end))}${row("知会任课老师",(a.courses||[]).join("、"))}${row("请假原因",a.reason)}</div>
@@ -461,7 +464,10 @@
     $("#app").onclick=async (event)=>{
       const target=event.target.closest("[data-action],[data-tab]");
       if(!target)return;
-      if(target.dataset.tab){state.tab=target.dataset.tab;state.page=target.dataset.tab==="today"?"home":target.dataset.tab==="applications"?"applications":"profile";render();return;}
+      if(target.dataset.tab){
+        if(["messages","services","campus"].includes(target.dataset.tab)){showToast("当前版本仅模拟学生请假");return;}
+        state.tab=target.dataset.tab;state.page=target.dataset.tab==="today"?"home":"profile";render();return;
+      }
       const action=target.dataset.action;
       if(action==="home"){state.page="home";state.tab="today";render();}
       if(action==="back"){if(state.page==="form")state.page="mode";else if(state.page==="detail")state.page="applications";else if(state.page==="settings")state.page="profile";else state.page="home";render();}
@@ -530,8 +536,8 @@
         if(e.target.id==="reason")$("#reasonCount").textContent=e.target.value.length;
       });
       form.addEventListener("change",e=>{
-        if(e.target.id==="isOut")$("#outFields").classList.toggle("hidden",!e.target.checked);
-        if(e.target.id==="stayOvernight")$("#dormFields").classList.toggle("hidden",!e.target.checked);
+        if(e.target.id==="isOut")$("#outFields").classList.toggle("hidden",e.target.value!=="是");
+        if(e.target.id==="stayOvernight")$("#dormFields").classList.toggle("hidden",e.target.value!=="是");
         if(e.target.id==="fileInput")handleFiles(e.target.files);
       });
     }
@@ -574,9 +580,9 @@
   function saveForm(submit){
     const form=$("#leaveForm");if(!form)return;
     const data=readForm();
-    if(!data.name){showToast("请填写申请人姓名");return;}
-    if(!data.start||!data.end||new Date(data.end)<=new Date(data.start)){showToast("结束时间必须晚于开始时间");return;}
-    if(submit&&!data.reason.trim()&&data.mode==="学生请假"){showToast("请填写请假原因");return;}
+    if(!data.name){showToast("请填写申请人姓名");$("#name")?.focus();return;}
+    if(!data.start||!data.end||new Date(data.end)<=new Date(data.start)){showToast("结束时间必须晚于开始时间");$("#start")?.focus();return;}
+    if(submit&&!data.reason.trim()&&data.mode==="学生请假"){showToast("请填写请假原因");$("#reason")?.focus();return;}
     if(data.isOut&&(!data.emergencyName||!data.emergencyPhone)){showToast("请填写紧急联系人及联系方式");return;}
     state.profile={...state.profile,...data.profile};
     data.status=submit?"本地模拟：待审核":"草稿";
