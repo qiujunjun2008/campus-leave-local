@@ -41,3 +41,8 @@ python3 -m http.server 8000
 ```
 
 然后访问 `http://localhost:8000`。
+
+
+## 单文件演示版
+
+本次上传的独立 HTML 原型保存在 `demo/index.html`，不会覆盖仓库根目录现有的模块化应用文件。启用 GitHub Pages 后，可通过 `/demo/` 路径访问该版本。
