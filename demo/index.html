@@ -1,0 +1,2708 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="今日校园" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>示例职业技术大学 - 今日校园</title>
+  <style>
+    :root {
+      --primary-blue: #2855F7;
+      --primary-blue-light: #3361FF;
+      --bg-gray: #F5F6FA;
+      --text-main: #1A1A1A;
+      --text-sub: #666666;
+      --text-muted: #999999;
+      --border-color: #EEEEEE;
+      --teal: #55BEC4;
+      --green-btn: #00B85C;
+      --blue-btn: #0084FF;
+      --orange-tip: #E68A1E;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: #FFFFFF;
+      color: var(--text-main);
+      overflow: hidden;
+      touch-action: manipulation;
+      font-size: 15px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 页面容器 */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+      height: 100%;
+      margin: 0 auto;
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      background: #FFFFFF;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .page.active {
+      display: flex;
+      z-index: 10;
+    }
+
+    /* 通用顶部白底导航栏 */
+    .nav-bar {
+      flex-shrink: 0;
+      background: #FFFFFF;
+      padding-top: var(--safe-top);
+      border-bottom: 1px solid var(--border-color);
+      z-index: 20;
+    }
+
+    .nav-bar-inner {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      position: relative;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      z-index: 2;
+    }
+
+    .nav-icon-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 50%;
+    }
+
+    .nav-icon-btn:active {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-title {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 17px;
+      font-weight: 500;
+      color: #111111;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* ================= 页面1：今日校园首页 ================= */
+    #page-home {
+      background: var(--bg-gray);
+    }
+
+    .home-header {
+      background: linear-gradient(180deg, #2855F7 0%, #3361FF 100%);
+      padding-top: calc(var(--safe-top) + 12px);
+      padding-left: 16px;
+      padding-right: 16px;
+      padding-bottom: 34px;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .home-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .home-school-title {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      user-select: none;
+    }
+
+    .home-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .home-action-btn {
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .home-action-btn:active {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .home-search-box {
+      height: 40px;
+      background: #FFFFFF;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .home-search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      color: #333333;
+      background: transparent;
+    }
+
+    .home-search-input::placeholder {
+      color: #8C8C8C;
+    }
+
+    .home-apps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .home-app-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .home-app-item:active .home-app-card {
+      transform: scale(0.94);
+    }
+
+    .home-app-card {
+      width: 54px;
+      height: 54px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+      transition: transform 0.12s ease;
+    }
+
+    .home-app-label {
+      font-size: 13px;
+      color: #FFFFFF;
+      font-weight: 400;
+      text-align: center;
+    }
+
+    .home-body {
+      flex: 1;
+      background: var(--bg-gray);
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      margin-top: -16px;
+      padding: 18px 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: #333333;
+    }
+
+    .section-more {
+      font-size: 14px;
+      color: #888888;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    .schedule-card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 18px 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .schedule-empty-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .schedule-empty-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #555555;
+      font-size: 15px;
+    }
+
+    .schedule-create-btn {
+      color: #3B60F6;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .schedule-empty-desc {
+      font-size: 14px;
+      color: #777777;
+    }
+
+    .schedule-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #F2F2F2;
+    }
+
+    .schedule-list-item:last-child {
+      border-bottom: none;
+    }
+
+    .home-tabbar {
+      flex-shrink: 0;
+      background: #FFFFFF;
+      border-top: 1px solid #EFEFEF;
+      padding-bottom: var(--safe-bottom);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .home-tab-item {
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #888888;
+      cursor: pointer;
+    }
+
+    .home-tab-item.active {
+      color: #1A1A1A;
+      font-weight: 600;
+    }
+
+    /* ================= 页面2：学生请假入口 ================= */
+    .entry-body {
+      flex: 1;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 58px 24px 30px;
+      overflow-y: auto;
+    }
+
+    .entry-main-title {
+      font-size: 30px;
+      font-weight: 700;
+      color: #1D3996;
+      letter-spacing: 1px;
+      margin-bottom: 44px;
+    }
+
+    .entry-pill-btn {
+      width: 90%;
+      max-width: 340px;
+      height: 54px;
+      border-radius: 27px;
+      border: none;
+      color: #FFFFFF;
+      font-size: 20px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .entry-pill-btn:active {
+      transform: scale(0.97);
+      opacity: 0.92;
+    }
+
+    .entry-pill-academic {
+      background: #7EA5FF;
+      box-shadow: 0 8px 18px rgba(126, 165, 255, 0.42);
+      margin-bottom: 20px;
+    }
+
+    .entry-pill-dorm {
+      background: #55BEC4;
+      box-shadow: 0 8px 18px rgba(85, 190, 196, 0.42);
+      margin-bottom: 34px;
+    }
+
+    .entry-tips {
+      width: 92%;
+      max-width: 350px;
+      list-style: none;
+    }
+
+    .entry-tips li {
+      position: relative;
+      padding-left: 16px;
+      color: var(--orange-tip);
+      font-size: 15px;
+      line-height: 1.75;
+      margin-bottom: 12px;
+    }
+
+    .entry-tips li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--orange-tip);
+    }
+
+    /* ================= 页面3 & 页面5：申请列表 ================= */
+    .filter-bar {
+      flex-shrink: 0;
+      height: 42px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #F0F0F0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #666666;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .list-scroll {
+      flex: 1;
+      background: #F8F8F8;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+      padding-bottom: calc(84px + var(--safe-bottom));
+    }
+
+    .leave-card {
+      background: #FFFFFF;
+      padding: 15px 16px;
+      border-bottom: 1px solid #EFEFEF;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .leave-card-time {
+      font-size: 15px;
+      color: #1A1A1A;
+      font-weight: 400;
+    }
+
+    .leave-card-body {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .leave-card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 14px;
+    }
+
+    .leave-info-row {
+      display: flex;
+      align-items: center;
+    }
+
+    .leave-info-label {
+      color: #888888;
+      width: 92px;
+      flex-shrink: 0;
+    }
+
+    .leave-info-val {
+      color: #222222;
+    }
+
+    .leave-card-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding-top: 2px;
+    }
+
+    .status-text {
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .status-done { color: #52C480; }
+    .status-pending { color: #1890FF; }
+    .status-draft { color: #999999; }
+    .status-rejected { color: #F5222D; }
+
+    .detail-pill-btn {
+      background: var(--teal);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 14px;
+      padding: 4px 16px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .detail-pill-btn:active {
+      opacity: 0.85;
+    }
+
+    .list-no-more {
+      text-align: center;
+      color: #999999;
+      font-size: 15px;
+      padding: 36px 0;
+    }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 76px;
+      gap: 20px;
+    }
+
+    .empty-text {
+      font-size: 16px;
+      color: #333333;
+    }
+
+    .fab-add {
+      position: absolute;
+      right: 18px;
+      bottom: calc(24px + var(--safe-bottom));
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 4px 12px rgba(91, 192, 197, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 15;
+    }
+
+    .fab-add:active {
+      transform: scale(0.94);
+    }
+
+    /* ================= 页面4 & 页面6：表单页 ================= */
+    .form-scroll {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #FFFFFF;
+      padding-bottom: 24px;
+    }
+
+    .form-group-header {
+      background: #F7F7F7;
+      color: #888888;
+      font-size: 13px;
+      padding: 10px 16px;
+    }
+
+    .form-tip-box {
+      padding: 12px 16px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #F2F2F2;
+      color: var(--orange-tip);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .form-tip-beige {
+      padding: 12px 16px;
+      background: #FFFDF5;
+      border-bottom: 1px solid #F2F2F2;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      min-height: 50px;
+      padding: 10px 16px;
+      border-bottom: 1px solid #F2F2F2;
+      background: #FFFFFF;
+    }
+
+    .form-row-top {
+      align-items: flex-start;
+    }
+
+    .form-label {
+      width: 108px;
+      flex-shrink: 0;
+      font-size: 15px;
+      color: #222222;
+      display: flex;
+      align-items: center;
+      line-height: 1.35;
+    }
+
+    .form-label.muted {
+      color: #777777;
+    }
+
+    .req-star {
+      color: #FF4D4F;
+      margin-right: 3px;
+      font-weight: 600;
+    }
+
+    .form-control {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      color: #222222;
+      background: transparent;
+      font-family: inherit;
+    }
+
+    .form-input.readonly-style {
+      color: #777777;
+    }
+
+    .form-input::placeholder {
+      color: #A0A0A0;
+    }
+
+    .form-select-val {
+      flex: 1;
+      font-size: 15px;
+      color: #222222;
+      cursor: pointer;
+    }
+
+    .form-select-val.placeholder {
+      color: #A0A0A0;
+    }
+
+    .form-arrow {
+      color: #BBBBBB;
+      margin-left: 8px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    /* 任课老师标签区 */
+    .teacher-tags-wrap {
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .teacher-tag {
+      background: #E0E0E0;
+      color: #555555;
+      font-size: 13px;
+      padding: 5px 8px;
+      border-radius: 2px;
+      cursor: pointer;
+      line-height: 1.3;
+    }
+
+    .teacher-tag:active {
+      background: #D0D0D0;
+    }
+
+    .teacher-add-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--teal);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    /* 多行输入框 */
+    .form-textarea-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-textarea {
+      width: 100%;
+      min-height: 82px;
+      border: none;
+      outline: none;
+      resize: none;
+      font-size: 16px;
+      color: #222222;
+      font-family: inherit;
+      line-height: 1.5;
+    }
+
+    .form-textarea::placeholder {
+      color: #A0A0A0;
+    }
+
+    .char-count {
+      text-align: right;
+      font-size: 14px;
+      color: #888888;
+      margin-top: 4px;
+    }
+
+    .char-count span {
+      color: #222222;
+    }
+
+    /* 附件上传 */
+    .attach-section {
+      padding: 14px 16px;
+      border-bottom: 1px solid #F2F2F2;
+    }
+
+    .attach-title {
+      font-size: 15px;
+      color: #222222;
+      margin-bottom: 14px;
+    }
+
+    .attach-upload-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--teal);
+      font-size: 15px;
+      padding: 8px 0;
+      cursor: pointer;
+    }
+
+    .attach-tip {
+      font-size: 12px;
+      color: var(--orange-tip);
+      line-height: 1.5;
+      margin-top: 10px;
+    }
+
+    .attach-preview-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .attach-thumb {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #EAEAEA;
+    }
+
+    .attach-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .attach-del {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.6);
+      color: #FFFFFF;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* 历史联系人标签 */
+    .history-contact-pill {
+      display: inline-block;
+      background: #40A9FF;
+      color: #FFFFFF;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    /* 内嵌日历（页面6） */
+    .calendar-block {
+      background: #FFFFFF;
+      padding: 14px 12px 10px;
+      border-bottom: 1px solid #F2F2F2;
+    }
+
+    .calendar-main-title {
+      text-align: center;
+      font-size: 16px;
+      font-weight: 500;
+      color: #222222;
+      margin-bottom: 14px;
+    }
+
+    .calendar-month-block {
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .calendar-month-title {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 500;
+      color: #333333;
+      margin-bottom: 10px;
+    }
+
+    .calendar-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 13px;
+      color: #555555;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #F5F5F5;
+      margin-bottom: 6px;
+    }
+
+    .calendar-days-wrap {
+      position: relative;
+    }
+
+    .calendar-watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 120px;
+      font-weight: 700;
+      color: rgba(0, 0, 0, 0.035);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .calendar-days-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      row-gap: 8px;
+    }
+
+    .cal-day {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      color: #222222;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 0 3px;
+    }
+
+    .cal-day.past {
+      color: #C8C8C8;
+    }
+
+    .cal-day.selected {
+      background: #1890FF;
+      color: #FFFFFF;
+      font-weight: 500;
+    }
+
+    /* 审批节点右对齐行 */
+    .node-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 50px;
+      padding: 10px 16px;
+      border-bottom: 1px solid #F2F2F2;
+    }
+
+    .node-val {
+      font-size: 15px;
+      color: #888888;
+    }
+
+    /* 记录管理辅助行（编辑已有记录时显示） */
+    .record-admin-bar {
+      background: #FAFAFA;
+      padding: 12px 16px;
+      border-top: 8px solid #F5F5F5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .admin-status-btn {
+      font-size: 13px;
+      color: #555555;
+      background: #FFFFFF;
+      border: 1px solid #DDDDDD;
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+
+    .admin-del-btn {
+      font-size: 13px;
+      color: #FF4D4F;
+      background: #FFF1F0;
+      border: 1px solid #FFCCC7;
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+
+    /* 底部固定双按钮操作栏 */
+    .bottom-action-bar {
+      flex-shrink: 0;
+      display: flex;
+      background: #FFFFFF;
+      border-top: 1px solid #EAEAEA;
+      padding-bottom: var(--safe-bottom);
+      z-index: 20;
+    }
+
+    .bottom-btn {
+      flex: 1;
+      height: 48px;
+      border: none;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bottom-btn:active {
+      opacity: 0.88;
+    }
+
+    .btn-submit-green {
+      background: var(--green-btn);
+      color: #FFFFFF;
+    }
+
+    .btn-submit-blue {
+      background: var(--blue-btn);
+      color: #FFFFFF;
+    }
+
+    .btn-draft {
+      background: #FFFFFF;
+      color: #333333;
+    }
+
+    /* ================= 通用弹窗 / 抽屉 / Toast ================= */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-mask.show {
+      display: flex;
+    }
+
+    .modal-mask.center {
+      align-items: center;
+      padding: 20px;
+    }
+
+    .sheet-box {
+      width: 100%;
+      max-width: 500px;
+      background: #FFFFFF;
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+      padding-bottom: var(--safe-bottom);
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid #F0F0F0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .sheet-close {
+      font-size: 14px;
+      color: #888888;
+      font-weight: 400;
+      cursor: pointer;
+    }
+
+    .sheet-body {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 8px 0;
+    }
+
+    .sheet-option {
+      padding: 14px 16px;
+      text-align: center;
+      font-size: 16px;
+      color: #222222;
+      border-bottom: 1px solid #F5F5F5;
+      cursor: pointer;
+    }
+
+    .sheet-option:active {
+      background: #F5F7FA;
+    }
+
+    .dialog-box {
+      width: 100%;
+      max-width: 340px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .dialog-body {
+      padding: 20px 18px 16px;
+    }
+
+    .dialog-title {
+      font-size: 17px;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .dialog-input {
+      width: 100%;
+      height: 40px;
+      border: 1px solid #DDDDDD;
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 16px;
+      outline: none;
+      margin-top: 6px;
+    }
+
+    .dialog-input:focus {
+      border-color: var(--primary-blue);
+    }
+
+    .dialog-footer {
+      display: flex;
+      border-top: 1px solid #EEEEEE;
+    }
+
+    .dialog-btn {
+      flex: 1;
+      height: 46px;
+      border: none;
+      background: #FFFFFF;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .dialog-btn + .dialog-btn {
+      border-left: 1px solid #EEEEEE;
+    }
+
+    .dialog-btn-primary {
+      color: var(--primary-blue);
+      font-weight: 600;
+    }
+
+    .dialog-btn-danger {
+      color: #FF4D4F;
+      font-weight: 600;
+    }
+
+    /* 数据编辑中心表单 */
+    .editor-field {
+      padding: 10px 16px;
+      border-bottom: 1px solid #F2F2F2;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .editor-field label {
+      width: 92px;
+      font-size: 14px;
+      color: #555555;
+      flex-shrink: 0;
+    }
+
+    .editor-field input {
+      flex: 1;
+      height: 36px;
+      border: 1px solid #E5E5E5;
+      border-radius: 6px;
+      padding: 0 10px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .editor-footer {
+      display: flex;
+      gap: 10px;
+      padding: 12px 16px;
+      border-top: 1px solid #EEEEEE;
+      background: #FFFFFF;
+    }
+
+    .editor-btn {
+      flex: 1;
+      height: 42px;
+      border-radius: 8px;
+      border: none;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0, 0, 0, 0.78);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      z-index: 200;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      max-width: 80%;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ==================== 页面1：今日校园首页 ==================== -->
+    <section id="page-home" class="page active">
+      <div class="home-header">
+        <div class="home-top-row">
+          <div class="home-school-title" id="homeSchoolTitle" title="双击可编辑全局数据">示例职业技术大学</div>
+          <div class="home-top-actions">
+            <!-- 机器人图标（打开数据编辑中心） -->
+            <div class="home-action-btn" id="btnOpenEditor" aria-label="数据编辑中心">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="7" width="16" height="12" rx="3.5" />
+                <path d="M9 7L7 3.5" />
+                <path d="M15 7L17 3.5" />
+                <circle cx="9.5" cy="12.5" r="1.1" fill="#FFFFFF" stroke="none" />
+                <circle cx="14.5" cy="12.5" r="1.1" fill="#FFFFFF" stroke="none" />
+                <path d="M9.5 15.5h5" />
+                <path d="M2 11.5v3" />
+                <path d="M22 11.5v3" />
+              </svg>
+            </div>
+            <!-- 扫一扫图标 -->
+            <div class="home-action-btn" id="btnScan" aria-label="扫一扫">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 8V6a2 2 0 0 1 2-2h2" />
+                <path d="M16 4h2a2 2 0 0 1 2 2v2" />
+                <path d="M20 16v2a2 2 0 0 1-2 2h-2" />
+                <path d="M8 20H6a2 2 0 0 1-2-2v-2" />
+                <line x1="4" y1="12" x2="20" y2="12" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- 搜索框 -->
+        <div class="home-search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B0B0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7.5" />
+            <line x1="20" y1="20" x2="16.4" y2="16.4" />
+          </svg>
+          <input type="text" id="homeSearchInput" class="home-search-input" placeholder="搜索应用名称" />
+        </div>
+
+        <!-- 4个应用卡片 -->
+        <div class="home-apps-grid" id="homeAppsGrid">
+          <!-- 1. 学生请假 -->
+          <div class="home-app-item" data-name="学生请假" onclick="navigateTo('page-leave-entry')">
+            <div class="home-app-card">
+              <svg width="34" height="34" viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="16" fill="#4772E8" />
+                <circle cx="15.5" cy="13" r="3.2" fill="#FFFFFF" />
+                <path d="M9.5 23.5c0-3.1 2.7-5.2 6-5.2 1.2 0 2.3.3 3.2.8" fill="#FFFFFF" />
+                <circle cx="22.5" cy="21.5" r="4.8" fill="#FFFFFF" stroke="#4772E8" stroke-width="1.2" />
+                <path d="M22.5 19v2.6l1.7 1.1" stroke="#4772E8" stroke-width="1.5" stroke-linecap="round" fill="none" />
+              </svg>
+            </div>
+            <span class="home-app-label">学生请假</span>
+          </div>
+          <!-- 2. 食堂订餐 -->
+          <div class="home-app-item" data-name="食堂订餐" onclick="showToast('食堂订餐服务暂未开放')">
+            <div class="home-app-card">
+              <svg width="34" height="34" viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="16" fill="#F59E2D" />
+                <rect x="11.5" y="11" width="13" height="14.5" rx="2.5" fill="#FFFFFF" />
+                <path d="M15 11v-1.2a3 3 0 0 1 6 0V11" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
+                <path d="M14.5 20.5a3.5 3.5 0 0 1 7 0h-7z" fill="#F59E2D" />
+                <circle cx="18" cy="16" r="1.2" fill="#F59E2D" />
+              </svg>
+            </div>
+            <span class="home-app-label">食堂订餐</span>
+          </div>
+          <!-- 3. 我的课表 -->
+          <div class="home-app-item" data-name="我的课表" onclick="showToast('暂无今日课程安排')">
+            <div class="home-app-card">
+              <svg width="34" height="34" viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="16" fill="#9B4CE8" />
+                <rect x="11" y="12" width="14" height="13" rx="2.2" fill="#FFFFFF" />
+                <path d="M14.5 10v3M21.5 10v3" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+                <line x1="11" y1="16" x2="25" y2="16" stroke="#9B4CE8" stroke-width="1.4" />
+                <circle cx="15" cy="19.2" r="1.1" fill="#9B4CE8" />
+                <circle cx="18" cy="19.2" r="1.1" fill="#9B4CE8" />
+                <circle cx="21" cy="19.2" r="1.1" fill="#9B4CE8" />
+                <circle cx="15" cy="22.2" r="1.1" fill="#9B4CE8" />
+                <circle cx="18" cy="22.2" r="1.1" fill="#9B4CE8" />
+                <circle cx="21" cy="22.2" r="1.1" fill="#9B4CE8" />
+              </svg>
+            </div>
+            <span class="home-app-label">我的课表</span>
+          </div>
+          <!-- 4. 场馆预约 -->
+          <div class="home-app-item" data-name="场馆预约" onclick="showToast('场馆预约系统维护中')">
+            <div class="home-app-card">
+              <svg width="34" height="34" viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="16" fill="#EB7B4B" />
+                <path d="M12 13v-1.5a1.5 1.5 0 0 1 1.5-1.5H15M24 13v-1.5a1.5 1.5 0 0 0-1.5-1.5H21M12 23v1.5a1.5 1.5 0 0 0 1.5 1.5H15M24 23v1.5a1.5 1.5 0 0 1-1.5 1.5H21" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" fill="none" />
+                <path d="M13 17l5-3 5 3H13z" fill="#FFFFFF" />
+                <path d="M14.5 17v4.5M18 17v4.5M21.5 17v4.5M13 21.5h10" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+            </div>
+            <span class="home-app-label">场馆预约</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 主体内容区 -->
+      <div class="home-body">
+        <div class="section-header">
+          <div class="section-title">我的日程</div>
+          <div class="section-more" onclick="openScheduleDialog()">
+            更多
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#999999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="schedule-card" id="scheduleCard">
+          <!-- 动态渲染日程 -->
+        </div>
+      </div>
+
+      <!-- 底部导航栏 -->
+      <div class="home-tabbar">
+        <div class="home-tab-item active">今日</div>
+        <div class="home-tab-item" onclick="showToast('暂无新讯息')">讯息</div>
+        <div class="home-tab-item" onclick="navigateTo('page-leave-entry')">服务</div>
+        <div class="home-tab-item" onclick="showToast('校园广场')">校园</div>
+        <div class="home-tab-item" onclick="openGlobalEditor()">我的</div>
+      </div>
+    </section>
+
+    <!-- ==================== 页面2：学生请假入口 ==================== -->
+    <section id="page-leave-entry" class="page">
+      <div class="nav-bar">
+        <div class="nav-bar-inner">
+          <div class="nav-left">
+            <div class="nav-icon-btn" onclick="navigateTo('page-home')">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </div>
+            <div class="nav-icon-btn" onclick="navigateTo('page-home')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </div>
+          </div>
+          <div class="nav-title">学生请假</div>
+        </div>
+      </div>
+
+      <div class="entry-body">
+        <h1 class="entry-main-title">学生请假</h1>
+        <button class="entry-pill-btn entry-pill-academic" onclick="navigateTo('page-academic-list')">学生请假</button>
+        <button class="entry-pill-btn entry-pill-dorm" onclick="navigateTo('page-dorm-list')">仅住宿请假</button>
+        <ul class="entry-tips">
+          <li>如果您是请学业假或是学业假 + 住宿假，请选择【学生请假】。</li>
+          <li>如果您只请住宿假，无需请学业假，请选择【仅住宿请假】。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== 页面3：学生请假申请列表 ==================== -->
+    <section id="page-academic-list" class="page">
+      <div class="nav-bar">
+        <div class="nav-bar-inner">
+          <div class="nav-left">
+            <div class="nav-icon-btn" onclick="navigateTo('page-leave-entry')">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </div>
+            <div class="nav-icon-btn" onclick="navigateTo('page-home')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </div>
+          </div>
+          <div class="nav-title">申请</div>
+        </div>
+      </div>
+
+      <div class="filter-bar" onclick="openFilterSheet('academic')">
+        <span id="academicFilterLabel">全部</span>
+        <svg width="10" height="10" viewBox="0 0 12 12" fill="#999999">
+          <path d="M2 4l4 4 4-4z" />
+        </svg>
+      </div>
+
+      <div class="list-scroll" id="academicListContainer">
+        <!-- 动态渲染 -->
+      </div>
+
+      <div class="fab-add" onclick="openAcademicForm(null)">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- ==================== 页面4：学生请假表单页 ==================== -->
+    <section id="page-academic-form" class="page">
+      <div class="nav-bar">
+        <div class="nav-bar-inner">
+          <div class="nav-left">
+            <div class="nav-icon-btn" onclick="navigateTo('page-academic-list')">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </div>
+            <div class="nav-icon-btn" onclick="navigateTo('page-home')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </div>
+          </div>
+          <div class="nav-title">查看申请</div>
+        </div>
+      </div>
+
+      <div class="form-scroll" id="academicFormScroll">
+        <div class="form-group-header">请假人信息</div>
+        <div class="form-row">
+          <div class="form-label muted">学号</div>
+          <div class="form-control"><input type="text" id="ac_studentId" class="form-input readonly-style" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-label muted">姓名</div>
+          <div class="form-control"><input type="text" id="ac_name" class="form-input readonly-style" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-label muted">学院</div>
+          <div class="form-control"><input type="text" id="ac_college" class="form-input readonly-style" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-label muted">专业</div>
+          <div class="form-control"><input type="text" id="ac_major" class="form-input readonly-style" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-label muted">班级</div>
+          <div class="form-control"><input type="text" id="ac_className" class="form-input readonly-style" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-label muted">年级</div>
+          <div class="form-control"><input type="text" id="ac_grade" class="form-input readonly-style" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-label">宿舍楼</div>
+          <div class="form-control">
+            <input type="text" id="ac_dormBuilding" class="form-input" placeholder="" />
+            <span class="form-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-label">房间号</div>
+          <div class="form-control">
+            <input type="text" id="ac_dormRoom" class="form-input" placeholder="" />
+            <span class="form-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-label">手机号</div>
+          <div class="form-control"><input type="tel" id="ac_phone" class="form-input" /></div>
+        </div>
+
+        <div class="form-group-header">请假信息</div>
+        <div class="form-tip-box">
+          请假说明：【事假】在线申请后，需要找辅导员当面确认，辅导员才会审批通过。
+        </div>
+
+        <div class="form-row" onclick="openPicker('ac_leaveType', ['事假','病假','公假','丧假','婚假'], '选择请假类型')">
+          <div class="form-label"><span class="req-star">*</span>请假类型</div>
+          <div class="form-control">
+            <div id="ac_leaveType" class="form-select-val placeholder">请选择</div>
+            <span class="form-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-label"><span class="req-star">*</span>开始时间</div>
+          <div class="form-control">
+            <input type="text" id="ac_startTime" class="form-input" placeholder="选择日期" onfocus="this.type='datetime-local'" onblur="formatDateInput(this, 'ac')" onchange="calcAcademicDuration()" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-label"><span class="req-star">*</span>结束时间</div>
+          <div class="form-control">
+            <input type="text" id="ac_endTime" class="form-input" placeholder="选择日期" onfocus="this.type='datetime-local'" onblur="formatDateInput(this, 'ac')" onchange="calcAcademicDuration()" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-label muted">请假时长</div>
+          <div class="form-control">
+            <input type="text" id="ac_duration" class="form-input" placeholder="" />
+          </div>
+        </div>
+
+        <div class="form-row form-row-top">
+          <div class="form-label muted" style="padding-top:4px;">知会任课老师</div>
+          <div style="flex:1;">
+            <div class="teacher-tags-wrap" id="ac_teachersWrap"></div>
+            <div class="teacher-add-btn" onclick="openAddTeacherDialog()" title="新增任课老师">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row form-row-top">
+          <div class="form-label"><span class="req-star">*</span>请假原因</div>
+          <div class="form-textarea-wrap">
+            <textarea id="ac_reason" class="form-textarea" maxlength="1000" placeholder="请输入请假原因" oninput="updateCharCount('ac_reason','ac_reasonCount')"></textarea>
+            <div class="char-count"><span id="ac_reasonCount">0</span>/1000</div>
+          </div>
+        </div>
+
+        <div class="attach-section">
+          <div class="attach-title">附件 (<span id="ac_attachCount">0</span>/9)</div>
+          <div class="attach-upload-btn" onclick="document.getElementById('ac_fileInput').click()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#5BC0C5">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v8M8 12h8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            点击上传
+          </div>
+          <input type="file" id="ac_fileInput" accept="image/*" multiple style="display:none" onchange="handleAttachUpload(event, 'academic')" />
+          <div class="attach-preview-grid" id="ac_attachPreview"></div>
+          <div class="attach-tip">仅支持jpg，png，jpeg，doc，docx，pdf，xls，xlsx，ppt，pptx类型文件；文件大小20.0MB以内</div>
+        </div>
+
+        <div class="form-group-header">外出信息</div>
+        <div class="form-row" onclick="openPicker('ac_isOut', ['是','否'], '是否外出')">
+          <div class="form-label"><span class="req-star">*</span>是否外出</div>
+          <div class="form-control">
+            <div id="ac_isOut" class="form-select-val placeholder">请选择</div>
+            <span class="form-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-label muted">历史联系人</div>
+          <div class="form-control">
+            <span class="history-contact-pill" id="ac_historyContactBtn" onclick="fillHistoryContact()">林先生[13900139000]</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-label"><span class="req-star">*</span>紧急联系人</div>
+          <div class="form-control"><input type="text" id="ac_emergencyName" class="form-input" /></div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-label"><span class="req-star">*</span>紧急联系人联系方式</div>
+          <div class="form-control"><input type="tel" id="ac_emergencyPhone" class="form-input" /></div>
+        </div>
+
+        <div class="form-row" onclick="openPicker('ac_isDormLeave', ['是','否'], '是否请住宿假')">
+          <div class="form-label"><span class="req-star">*</span>是否请住宿假</div>
+          <div class="form-control">
+            <div id="ac_isDormLeave" class="form-select-val placeholder">请选择</div>
+            <span class="form-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span>
+          </div>
+        </div>
+
+        <!-- 查看已有记录时显示的状态切换与删除辅助栏 -->
+        <div class="record-admin-bar" id="ac_adminBar" style="display:none;">
+          <button class="admin-status-btn" onclick="openStatusPicker('academic')">当前状态：<span id="ac_currentStatusText">完成</span> ▾</button>
+          <button class="admin-del-btn" onclick="confirmDeleteRecord('academic')">删除此记录</button>
+        </div>
+      </div>
+
+      <div class="bottom-action-bar">
+        <button class="bottom-btn btn-submit-green" onclick="saveAcademicForm('提交')">提交</button>
+        <button class="bottom-btn btn-draft" onclick="saveAcademicForm('草稿')">保存草稿</button>
+      </div>
+    </section>
+
+    <!-- ==================== 页面5：仅住宿请假申请列表 ==================== -->
+    <section id="page-dorm-list" class="page">
+      <div class="nav-bar">
+        <div class="nav-bar-inner">
+          <div class="nav-left">
+            <div class="nav-icon-btn" onclick="navigateTo('page-leave-entry')">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </div>
+            <div class="nav-icon-btn" onclick="navigateTo('page-home')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </div>
+          </div>
+          <div class="nav-title">申请</div>
+        </div>
+      </div>
+
+      <div class="filter-bar" onclick="openFilterSheet('dorm')">
+        <span id="dormFilterLabel">全部</span>
+        <svg width="10" height="10" viewBox="0 0 12 12" fill="#999999">
+          <path d="M2 4l4 4 4-4z" />
+        </svg>
+      </div>
+
+      <div class="list-scroll" id="dormListContainer">
+        <!-- 动态渲染 -->
+      </div>
+
+      <div class="fab-add" onclick="openDormForm(null)">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- ==================== 页面6：仅住宿请假表单页 ==================== -->
+    <section id="page-dorm-form" class="page">
+      <div class="nav-bar">
+        <div class="nav-bar-inner">
+          <div class="nav-left">
+            <div class="nav-icon-btn" onclick="navigateTo('page-dorm-list')">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </div>
+            <div class="nav-icon-btn" onclick="navigateTo('page-home')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </div>
+          </div>
+          <div class="nav-title">查看申请</div>
+        </div>
+      </div>
+
+      <div class="form-scroll" id="dormFormScroll">
+        <div class="form-group-header">填报人信息</div>
+        <div class="form-row">
+          <div class="form-label muted">学号</div>
+          <div class="form-control"><input type="text" id="dm_studentId" class="form-input readonly-style" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-label muted">姓名</div>
+          <div class="form-control"><input type="text" id="dm_name" class="form-input readonly-style" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-label muted">学院</div>
+          <div class="form-control"><input type="text" id="dm_college" class="form-input readonly-style" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-label muted">专业名称</div>
+          <div class="form-control"><input type="text" id="dm_major" class="form-input readonly-style" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-label muted">班级名称</div>
+          <div class="form-control"><input type="text" id="dm_className" class="form-input readonly-style" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-label muted">年级</div>
+          <div class="form-control"><input type="text" id="dm_grade" class="form-input readonly-style" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-label"><span class="req-star">*</span>手机号</div>
+          <div class="form-control"><input type="tel" id="dm_phone" class="form-input" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-label muted">辅导员姓名</div>
+          <div class="form-control"><input type="text" id="dm_counselor" class="form-input readonly-style" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-label"><span class="req-star">*</span>宿舍楼</div>
+          <div class="form-control">
+            <input type="text" id="dm_dormBuilding" class="form-input" />
+            <span class="form-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-label"><span class="req-star">*</span>房间号</div>
+          <div class="form-control">
+            <input type="text" id="dm_dormRoom" class="form-input" />
+            <span class="form-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-label"><span class="req-star">*</span>床位</div>
+          <div class="form-control">
+            <input type="text" id="dm_dormBed" class="form-input" />
+            <span class="form-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span>
+          </div>
+        </div>
+
+        <div class="form-tip-beige">
+          <div style="color:#E68A1E;">请假说明：</div>
+          <div style="color:#555555;">请假说明内容</div>
+        </div>
+
+        <div class="form-group-header">请假信息</div>
+
+        <!-- 内嵌日历选择模块 -->
+        <div class="calendar-block">
+          <div class="calendar-main-title">请假日期</div>
+          <div id="dormCalendarWrap"></div>
+        </div>
+
+        <div class="form-row form-row-top">
+          <div class="form-label"><span class="req-star">*</span>请假原因</div>
+          <div class="form-textarea-wrap">
+            <textarea id="dm_reason" class="form-textarea" maxlength="666" placeholder="请输入请假原因" oninput="updateCharCount('dm_reason','dm_reasonCount')"></textarea>
+            <div class="char-count"><span id="dm_reasonCount">0</span>/666</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-label"><span class="req-star">*</span>紧急联系人</div>
+          <div class="form-control"><input type="text" id="dm_emergencyName" class="form-input" placeholder="请输入紧急联系人" /></div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-label"><span class="req-star">*</span>紧急联系人联系方式</div>
+          <div class="form-control"><input type="tel" id="dm_emergencyPhone" class="form-input" placeholder="请输入紧急联系人联系方式" /></div>
+        </div>
+
+        <div class="attach-section">
+          <div class="attach-title">附件 (<span id="dm_attachCount">0</span>/9)</div>
+          <div class="attach-upload-btn" onclick="document.getElementById('dm_fileInput').click()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#5BC0C5">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v8M8 12h8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            点击上传
+          </div>
+          <input type="file" id="dm_fileInput" accept="image/*" multiple style="display:none" onchange="handleAttachUpload(event, 'dorm')" />
+          <div class="attach-preview-grid" id="dm_attachPreview"></div>
+        </div>
+
+        <div class="node-row">
+          <div class="form-label">当前节点</div>
+          <div class="node-val">申请</div>
+        </div>
+        <div class="node-row">
+          <div class="form-label"><span class="req-star">*</span>下一步</div>
+          <div class="node-val">辅导员审核</div>
+        </div>
+        <div class="node-row" onclick="openHandlerPicker()">
+          <div class="form-label"><span class="req-star">*</span>下一步办理人</div>
+          <div class="node-val" id="dm_nextHandler" style="color:#888888;cursor:pointer;">请选择</div>
+        </div>
+
+        <!-- 查看已有记录时显示的状态切换与删除辅助栏 -->
+        <div class="record-admin-bar" id="dm_adminBar" style="display:none;">
+          <button class="admin-status-btn" onclick="openStatusPicker('dorm')">当前状态：<span id="dm_currentStatusText">完成</span> ▾</button>
+          <button class="admin-del-btn" onclick="confirmDeleteRecord('dorm')">删除此记录</button>
+        </div>
+      </div>
+
+      <div class="bottom-action-bar">
+        <button class="bottom-btn btn-submit-blue" onclick="saveDormForm('提交')">提交</button>
+        <button class="bottom-btn btn-draft" onclick="saveDormForm('草稿')">保存草稿</button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- 通用底部选择抽屉 -->
+  <div class="modal-mask" id="sheetMask" onclick="closeSheet(event)">
+    <div class="sheet-box" onclick="event.stopPropagation()">
+      <div class="sheet-header">
+        <span id="sheetTitle">请选择</span>
+        <span class="sheet-close" onclick="closeSheet()">取消</span>
+      </div>
+      <div class="sheet-body" id="sheetOptions"></div>
+    </div>
+  </div>
+
+  <!-- 通用居中弹窗（输入/确认） -->
+  <div class="modal-mask center" id="dialogMask" onclick="closeDialog(event)">
+    <div class="dialog-box" onclick="event.stopPropagation()">
+      <div class="dialog-body">
+        <div class="dialog-title" id="dialogTitle">提示</div>
+        <div id="dialogContent"></div>
+      </div>
+      <div class="dialog-footer" id="dialogFooter"></div>
+    </div>
+  </div>
+
+  <!-- 全局数据编辑中心抽屉 -->
+  <div class="modal-mask" id="editorMask" onclick="closeGlobalEditor(event)">
+    <div class="sheet-box" onclick="event.stopPropagation()">
+      <div class="sheet-header">
+        <span>数据编辑中心（全局生效）</span>
+        <span class="sheet-close" onclick="closeGlobalEditor()">关闭</span>
+      </div>
+      <div class="sheet-body" style="padding:0;">
+        <div class="editor-field"><label>学校名称</label><input id="ed_schoolName" /></div>
+        <div class="editor-field"><label>学号</label><input id="ed_studentId" /></div>
+        <div class="editor-field"><label>姓名</label><input id="ed_name" /></div>
+        <div class="editor-field"><label>学院</label><input id="ed_college" /></div>
+        <div class="editor-field"><label>专业</label><input id="ed_major" /></div>
+        <div class="editor-field"><label>班级</label><input id="ed_className" /></div>
+        <div class="editor-field"><label>年级</label><input id="ed_grade" /></div>
+        <div class="editor-field"><label>手机号</label><input id="ed_phone" /></div>
+        <div class="editor-field"><label>辅导员姓名</label><input id="ed_counselor" /></div>
+        <div class="editor-field"><label>宿舍楼</label><input id="ed_dormBuilding" /></div>
+        <div class="editor-field"><label>房间号</label><input id="ed_dormRoom" /></div>
+        <div class="editor-field"><label>床位</label><input id="ed_dormBed" /></div>
+        <div class="editor-field"><label>紧急联系人</label><input id="ed_emergencyName" /></div>
+        <div class="editor-field"><label>紧急电话</label><input id="ed_emergencyPhone" /></div>
+      </div>
+      <div class="editor-footer">
+        <button class="editor-btn" style="background:#F5F5F5;color:#666666;" onclick="resetAllData()">重置为脱敏默认数据</button>
+        <button class="editor-btn" style="background:#2855F7;color:#FFFFFF;" onclick="saveGlobalEditor()">保存并生效</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ================= 默认初始数据（已全面脱敏） ================= */
+    const STORAGE_KEY = 'DEMO_CAMPUS_LEAVE_DATA_DESENSITIZED_V2';
+
+    const DEFAULT_TEACHERS = [
+      '[高等数学（理工类）]王老师',
+      '[程序设计基础]李老师',
+      '[形势与政策I]张老师',
+      '[思政课-概论]刘老师',
+      '[大学英语I]陈老师',
+      '[HTML5开发]赵老师',
+      '[职业生涯与发展规划]周老师',
+      '[信息技术I]吴老师',
+      '[思政课-德法]郑老师',
+      '[国家安全]孙老师',
+      '[数据库设计与实现]钱老师'
+    ];
+
+    function getDefaultState() {
+      return {
+        profile: {
+          schoolName: '示例职业技术大学',
+          studentId: '2601010001',
+          name: '林晓明',
+          college: '计算机与软件学院',
+          major: '软件技术（3年制）',
+          className: '26软件技术1班',
+          grade: '2026',
+          phone: '13800138000',
+          counselor: '陈老师',
+          dormBuilding: '明德楼A1栋',
+          dormRoom: '301',
+          dormBed: '01号床',
+          emergencyName: '林先生',
+          emergencyPhone: '13900139000'
+        },
+        schedules: [],
+        academicLeaves: [
+          {
+            id: 'ac_1',
+            startTime: '2026-12-11 14:00',
+            endTime: '2026-12-11 20:22',
+            duration: '6小时22分钟',
+            name: '林晓明',
+            studentId: '2601010001',
+            college: '计算机与软件学院',
+            major: '软件技术（3年制）',
+            className: '26软件技术1班',
+            grade: '2026',
+            dormBuilding: '',
+            dormRoom: '',
+            phone: '13800138000',
+            leaveType: '事假',
+            teachers: [...DEFAULT_TEACHERS],
+            reason: '个人事务需外出处理',
+            attachments: [],
+            isOut: '是',
+            emergencyName: '林先生',
+            emergencyPhone: '13900139000',
+            isDormLeave: '否',
+            status: '完成'
+          },
+          {
+            id: 'ac_2',
+            startTime: '2026-12-08 14:00',
+            endTime: '2026-12-08 23:16',
+            duration: '9小时16分钟',
+            name: '林晓明',
+            studentId: '2601010001',
+            college: '计算机与软件学院',
+            major: '软件技术（3年制）',
+            className: '26软件技术1班',
+            grade: '2026',
+            dormBuilding: '',
+            dormRoom: '',
+            phone: '13800138000',
+            leaveType: '事假',
+            teachers: [...DEFAULT_TEACHERS],
+            reason: '个人事务请假',
+            attachments: [],
+            isOut: '否',
+            emergencyName: '林先生',
+            emergencyPhone: '13900139000',
+            isDormLeave: '否',
+            status: '完成'
+          }
+        ],
+        dormLeaves: []
+      };
+    }
+
+    let appState = loadState();
+    let academicFilter = '全部';
+    let dormFilter = '全部';
+
+    // 当前正在编辑的表单上下文
+    let editingAcademicId = null;
+    let currentAcademicTeachers = [];
+    let currentAcademicAttachments = [];
+    let currentAcademicStatus = '完成';
+
+    let editingDormId = null;
+    let currentDormDates = [];
+    let currentDormAttachments = [];
+    let currentDormStatus = '完成';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return getDefaultState();
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('本地存储空间不足，部分图片可能未保存');
+      }
+    }
+
+    /* ================= 路由与通用工具 ================= */
+    function navigateTo(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById(pageId);
+      if (target) target.classList.add('active');
+
+      if (pageId === 'page-home') renderHome();
+      if (pageId === 'page-academic-list') renderAcademicList();
+      if (pageId === 'page-dorm-list') renderDormList();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+    }
+
+    function getStatusClass(status) {
+      if (status === '完成') return 'status-done';
+      if (status === '审核中') return 'status-pending';
+      if (status === '已驳回') return 'status-rejected';
+      return 'status-draft';
+    }
+
+    /* ================= 页面1：首页逻辑 ================= */
+    function renderHome() {
+      document.getElementById('homeSchoolTitle').textContent = appState.profile.schoolName;
+      document.title = appState.profile.schoolName + ' - 今日校园';
+      renderSchedules();
+    }
+
+    function renderSchedules() {
+      const card = document.getElementById('scheduleCard');
+      if (!appState.schedules || appState.schedules.length === 0) {
+        card.innerHTML = `
+          <div class="schedule-empty-top">
+            <div class="schedule-empty-left">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C8C8C8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              <span>近7天暂无日程</span>
+            </div>
+            <span class="schedule-create-btn" onclick="openScheduleDialog()">创建日程</span>
+          </div>
+          <div class="schedule-empty-desc">您可以尝试添加一个校园团队日程</div>
+        `;
+      } else {
+        let html = appState.schedules.map((item, idx) => `
+          <div class="schedule-list-item">            <div>
+              <div style="font-size:15px;color:#222;font-weight:500;">${escapeHtml(item.title)}</div>
+              <div style="font-size:12px;color:#888;margin-top:2px;">${escapeHtml(item.time)}</div>
+            </div>
+            <span style="font-size:13px;color:#FF4D4F;cursor:pointer;" onclick="deleteSchedule(${idx})">删除</span>
+          </div>
+        `).join('');
+        html += `<div style="text-align:right;margin-top:10px;"><span class="schedule-create-btn" onclick="openScheduleDialog()">+ 新增日程</span></div>`;
+        card.innerHTML = html;
+      }
+    }
+
+    function openScheduleDialog() {
+      showDialog(
+        '创建日程',
+        `<input id="schTitleInput" class="dialog-input" placeholder="输入日程名称（如：班会）" />
+         <input id="schTimeInput" class="dialog-input" placeholder="时间（如：明天 14:30）" />`,
+        [
+          { text: '取消', onClick: closeDialog },
+          {
+            text: '添加',
+            primary: true,
+            onClick: () => {
+              const title = document.getElementById('schTitleInput').value.trim();
+              const time = document.getElementById('schTimeInput').value.trim() || '近期';
+              if (!title) { showToast('请输入日程名称'); return; }
+              appState.schedules.push({ title, time });
+              persistState();
+              renderSchedules();
+              closeDialog();
+              showToast('已添加日程');
+            }
+          }
+        ]
+      );
+    }
+
+    function deleteSchedule(idx) {
+      appState.schedules.splice(idx, 1);
+      persistState();
+      renderSchedules();
+    }
+
+    // 首页搜索过滤
+    document.getElementById('homeSearchInput').addEventListener('input', function (e) {
+      const kw = e.target.value.trim();
+      document.querySelectorAll('#homeAppsGrid .home-app-item').forEach(item => {
+        const name = item.getAttribute('data-name') || '';
+        item.style.display = (!kw || name.includes(kw)) ? 'flex' : 'none';
+      });
+    });
+
+    // 顶部机器人图标与双击校名 -> 打开数据编辑中心
+    document.getElementById('btnOpenEditor').addEventListener('click', openGlobalEditor);
+    document.getElementById('homeSchoolTitle').addEventListener('dblclick', openGlobalEditor);
+    document.getElementById('btnScan').addEventListener('click', () => showToast('请在真机环境中调用摄像头扫码'));
+
+    /* ================= 页面3：学生请假列表 ================= */
+    function renderAcademicList() {
+      document.getElementById('academicFilterLabel').textContent = academicFilter;
+      const container = document.getElementById('academicListContainer');
+      const list = appState.academicLeaves.filter(item => academicFilter === '全部' || item.status === academicFilter);
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="list-no-more">暂无相关请假记录~</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(item => `
+        <div class="leave-card">
+          <div class="leave-card-time">请假时间：${escapeHtml(item.startTime)}-${escapeHtml(item.endTime)}</div>
+          <div class="leave-card-body">
+            <div class="leave-card-info">
+              <div class="leave-info-row"><span class="leave-info-label">姓名:</span><span class="leave-info-val">${escapeHtml(item.name)}</span></div>
+              <div class="leave-info-row"><span class="leave-info-label">请假类型:</span><span class="leave-info-val">${escapeHtml(item.leaveType)}</span></div>
+              <div class="leave-info-row"><span class="leave-info-label">是否外出:</span><span class="leave-info-val">${escapeHtml(item.isOut)}</span></div>
+              <div class="leave-info-row"><span class="leave-info-label">是否请住宿假:</span><span class="leave-info-val">${escapeHtml(item.isDormLeave)}</span></div>
+            </div>
+            <div class="leave-card-right">
+              <span class="status-text ${getStatusClass(item.status)}">${escapeHtml(item.status)}</span>
+              <button class="detail-pill-btn" onclick="openAcademicForm('${item.id}')">详情</button>
+            </div>
+          </div>
+        </div>
+      `).join('') + `<div class="list-no-more">没有更多啦~</div>`;
+    }
+
+    /* ================= 页面4：学生请假表单 ================= */
+    function openAcademicForm(id) {
+      editingAcademicId = id;
+      const p = appState.profile;
+      const rec = id ? appState.academicLeaves.find(x => x.id === id) : null;
+
+      document.getElementById('ac_studentId').value = rec ? rec.studentId : p.studentId;
+      document.getElementById('ac_name').value = rec ? rec.name : p.name;
+      document.getElementById('ac_college').value = rec ? rec.college : p.college;
+      document.getElementById('ac_major').value = rec ? rec.major : p.major;
+      document.getElementById('ac_className').value = rec ? rec.className : p.className;
+      document.getElementById('ac_grade').value = rec ? rec.grade : p.grade;
+      document.getElementById('ac_dormBuilding').value = rec ? (rec.dormBuilding || '') : '';
+      document.getElementById('ac_dormRoom').value = rec ? (rec.dormRoom || '') : '';
+      document.getElementById('ac_phone').value = rec ? rec.phone : p.phone;
+
+      setPickerVal('ac_leaveType', rec ? rec.leaveType : '');
+      const stInput = document.getElementById('ac_startTime');
+      const etInput = document.getElementById('ac_endTime');
+      stInput.type = 'text';
+      etInput.type = 'text';
+      stInput.value = rec ? rec.startTime : '';
+      etInput.value = rec ? rec.endTime : '';
+      document.getElementById('ac_duration').value = rec ? (rec.duration || '') : '';
+
+      currentAcademicTeachers = rec ? [...(rec.teachers || DEFAULT_TEACHERS)] : [...DEFAULT_TEACHERS];
+      renderTeacherTags();
+
+      document.getElementById('ac_reason').value = rec ? (rec.reason || '') : '';
+      updateCharCount('ac_reason', 'ac_reasonCount');
+
+      currentAcademicAttachments = rec ? [...(rec.attachments || [])] : [];
+      renderAttachments('academic');
+
+      setPickerVal('ac_isOut', rec ? rec.isOut : '');
+      document.getElementById('ac_historyContactBtn').textContent = `${p.emergencyName}[${p.emergencyPhone}]`;
+      document.getElementById('ac_emergencyName').value = rec ? rec.emergencyName : p.emergencyName;
+      document.getElementById('ac_emergencyPhone').value = rec ? rec.emergencyPhone : p.emergencyPhone;
+      setPickerVal('ac_isDormLeave', rec ? rec.isDormLeave : '');
+
+      const adminBar = document.getElementById('ac_adminBar');
+      if (rec) {
+        currentAcademicStatus = rec.status;
+        document.getElementById('ac_currentStatusText').textContent = rec.status;
+        adminBar.style.display = 'flex';
+      } else {
+        currentAcademicStatus = '完成';
+        adminBar.style.display = 'none';
+      }
+
+      document.getElementById('academicFormScroll').scrollTop = 0;
+      navigateTo('page-academic-form');
+    }
+
+    function renderTeacherTags() {
+      const wrap = document.getElementById('ac_teachersWrap');
+      wrap.innerHTML = currentAcademicTeachers.map((t, idx) => `
+        <span class="teacher-tag" onclick="removeTeacher(${idx})" title="点击移除">${escapeHtml(t)}</span>
+      `).join('');
+    }
+
+    function removeTeacher(idx) {
+      currentAcademicTeachers.splice(idx, 1);
+      renderTeacherTags();
+    }
+
+    function openAddTeacherDialog() {
+      showDialog(
+        '新增知会任课老师',
+        `<input id="newTeacherInput" class="dialog-input" placeholder="例如：[软件工程]李明" />`,
+        [
+          { text: '取消', onClick: closeDialog },
+          {
+            text: '添加',
+            primary: true,
+            onClick: () => {
+              const val = document.getElementById('newTeacherInput').value.trim();
+              if (!val) return;
+              currentAcademicTeachers.push(val);
+              renderTeacherTags();
+              closeDialog();
+            }
+          }
+        ]
+      );
+    }
+
+    function fillHistoryContact() {
+      document.getElementById('ac_emergencyName').value = appState.profile.emergencyName;
+      document.getElementById('ac_emergencyPhone').value = appState.profile.emergencyPhone;
+      showToast('已填入历史联系人');
+    }
+
+    function formatDateInput(el, prefix) {
+      if (el.type === 'datetime-local' && el.value) {
+        el.type = 'text';
+        el.value = el.value.replace('T', ' ');
+      } else if (el.type === 'datetime-local' && !el.value) {
+        el.type = 'text';
+      }
+      if (prefix === 'ac') calcAcademicDuration();
+    }
+
+    function calcAcademicDuration() {
+      const s = document.getElementById('ac_startTime').value.replace('T', ' ');
+      const e = document.getElementById('ac_endTime').value.replace('T', ' ');
+      if (!s || !e) return;
+      const d1 = new Date(s.replace(/-/g, '/'));
+      const d2 = new Date(e.replace(/-/g, '/'));
+      if (isNaN(d1.getTime()) || isNaN(d2.getTime()) || d2 <= d1) return;
+      const diffMins = Math.round((d2 - d1) / 60000);
+      const days = Math.floor(diffMins / 1440);
+      const hours = Math.floor((diffMins % 1440) / 60);
+      const mins = diffMins % 60;
+      let text = '';
+      if (days > 0) text += `${days}天`;
+      if (hours > 0) text += `${hours}小时`;
+      if (mins > 0) text += `${mins}分钟`;
+      document.getElementById('ac_duration').value = text || '0分钟';
+    }
+
+    function saveAcademicForm(mode) {
+      const leaveType = getPickerVal('ac_leaveType') || '事假';
+      const startTime = document.getElementById('ac_startTime').value.replace('T', ' ').trim() || '2026-12-12 08:30';
+      const endTime = document.getElementById('ac_endTime').value.replace('T', ' ').trim() || '2026-12-12 17:30';
+      const isOut = getPickerVal('ac_isOut') || '否';
+      const isDormLeave = getPickerVal('ac_isDormLeave') || '否';
+
+      const record = {
+        id: editingAcademicId || ('ac_' + Date.now()),
+        studentId: document.getElementById('ac_studentId').value.trim(),
+        name: document.getElementById('ac_name').value.trim(),
+        college: document.getElementById('ac_college').value.trim(),
+        major: document.getElementById('ac_major').value.trim(),
+        className: document.getElementById('ac_className').value.trim(),
+        grade: document.getElementById('ac_grade').value.trim(),
+        dormBuilding: document.getElementById('ac_dormBuilding').value.trim(),
+        dormRoom: document.getElementById('ac_dormRoom').value.trim(),
+        phone: document.getElementById('ac_phone').value.trim(),
+        leaveType,
+        startTime,
+        endTime,
+        duration: document.getElementById('ac_duration').value.trim(),
+        teachers: [...currentAcademicTeachers],
+        reason: document.getElementById('ac_reason').value.trim(),
+        attachments: [...currentAcademicAttachments],
+        isOut,
+        emergencyName: document.getElementById('ac_emergencyName').value.trim(),
+        emergencyPhone: document.getElementById('ac_emergencyPhone').value.trim(),
+        isDormLeave,
+        status: mode === '草稿' ? '草稿' : (editingAcademicId ? currentAcademicStatus : '完成')
+      };
+
+      if (editingAcademicId) {
+        const idx = appState.academicLeaves.findIndex(x => x.id === editingAcademicId);
+        if (idx >= 0) appState.academicLeaves[idx] = record;
+      } else {
+        appState.academicLeaves.unshift(record);
+      }
+
+      persistState();
+      showToast(mode === '草稿' ? '已保存草稿' : '提交成功');
+      navigateTo('page-academic-list');
+    }
+
+    /* ================= 页面5：仅住宿请假列表 ================= */
+    function renderDormList() {
+      document.getElementById('dormFilterLabel').textContent = dormFilter;
+      const container = document.getElementById('dormListContainer');
+      const list = appState.dormLeaves.filter(item => dormFilter === '全部' || item.status === dormFilter);
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <svg width="110" height="110" viewBox="0 0 110 110">
+              <circle cx="55" cy="55" r="46" fill="#F0F1F3" />
+              <path d="M32 39a3 3 0 0 1 3-3h14l5 5h21a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H35a3 3 0 0 1-3-3V39z" fill="#A6A6A6" stroke="#666666" stroke-width="2" />
+              <path d="M36 47h42l-4 24H32l4-24z" fill="#FFFFFF" stroke="#666666" stroke-width="2" stroke-linejoin="round" />
+              <circle cx="72" cy="68" r="12" fill="#F0F1F3" stroke="#666666" stroke-width="2" />
+              <path d="M72 62v6l4 3" stroke="#666666" stroke-width="2" stroke-linecap="round" fill="none" />
+              <line x1="36" y1="84" x2="74" y2="84" stroke="#777777" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <div class="empty-text">无申请记录，请点击右下方+号申请</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(item => `
+        <div class="leave-card">
+          <div class="leave-card-time">请假日期：${escapeHtml((item.dates || []).join('、') || '未选择')}</div>
+          <div class="leave-card-body">
+            <div class="leave-card-info">
+              <div class="leave-info-row"><span class="leave-info-label">姓名:</span><span class="leave-info-val">${escapeHtml(item.name)}</span></div>
+              <div class="leave-info-row"><span class="leave-info-label">宿舍:</span><span class="leave-info-val">${escapeHtml(item.dormBuilding)} ${escapeHtml(item.dormRoom)}</span></div>
+              <div class="leave-info-row"><span class="leave-info-label">办理人:</span><span class="leave-info-val">${escapeHtml(item.nextHandler || item.counselor)}</span></div>
+            </div>
+            <div class="leave-card-right">
+              <span class="status-text ${getStatusClass(item.status)}">${escapeHtml(item.status)}</span>
+              <button class="detail-pill-btn" onclick="openDormForm('${item.id}')">详情</button>
+            </div>
+          </div>
+        </div>
+      `).join('') + `<div class="list-no-more">没有更多啦~</div>`;
+    }
+
+    /* ================= 页面6：仅住宿请假表单 ================= */
+    function openDormForm(id) {
+      editingDormId = id;
+      const p = appState.profile;
+      const rec = id ? appState.dormLeaves.find(x => x.id === id) : null;
+
+      document.getElementById('dm_studentId').value = rec ? rec.studentId : p.studentId;
+      document.getElementById('dm_name').value = rec ? rec.name : p.name;
+      document.getElementById('dm_college').value = rec ? rec.college : p.college;
+      document.getElementById('dm_major').value = rec ? rec.major : p.major;
+      document.getElementById('dm_className').value = rec ? rec.className : p.className;
+      document.getElementById('dm_grade').value = rec ? rec.grade : p.grade;
+      document.getElementById('dm_phone').value = rec ? rec.phone : p.phone;
+      document.getElementById('dm_counselor').value = rec ? rec.counselor : p.counselor;
+      document.getElementById('dm_dormBuilding').value = rec ? rec.dormBuilding : p.dormBuilding;
+      document.getElementById('dm_dormRoom').value = rec ? rec.dormRoom : p.dormRoom;
+      document.getElementById('dm_dormBed').value = rec ? rec.dormBed : p.dormBed;
+
+      currentDormDates = rec ? [...(rec.dates || [])] : [];
+      renderDormCalendar();
+
+      document.getElementById('dm_reason').value = rec ? (rec.reason || '') : '';
+      updateCharCount('dm_reason', 'dm_reasonCount');
+
+      document.getElementById('dm_emergencyName').value = rec ? (rec.emergencyName || '') : '';
+      document.getElementById('dm_emergencyPhone').value = rec ? (rec.emergencyPhone || '') : '';
+
+      currentDormAttachments = rec ? [...(rec.attachments || [])] : [];
+      renderAttachments('dorm');
+
+      const handlerEl = document.getElementById('dm_nextHandler');
+      handlerEl.textContent = rec && rec.nextHandler ? rec.nextHandler : '请选择';
+      handlerEl.style.color = rec && rec.nextHandler ? '#222222' : '#888888';
+
+      const adminBar = document.getElementById('dm_adminBar');
+      if (rec) {
+        currentDormStatus = rec.status;
+        document.getElementById('dm_currentStatusText').textContent = rec.status;
+        adminBar.style.display = 'flex';
+      } else {
+        currentDormStatus = '完成';
+        adminBar.style.display = 'none';
+      }
+
+      document.getElementById('dormFormScroll').scrollTop = 0;
+      navigateTo('page-dorm-form');
+    }
+
+    function renderDormCalendar() {
+      const months = [
+        { year: 2026, month: 12 },
+        { year: 2027, month: 1 },
+        { year: 2027, month: 2 }
+      ];
+      const wrap = document.getElementById('dormCalendarWrap');
+      wrap.innerHTML = months.map(({ year, month }) => {
+        const firstDay = new Date(year, month - 1, 1).getDay();
+        const daysInMonth = new Date(year, month, 0).getDate();
+        let cells = '';
+        for (let i = 0; i < firstDay; i++) {
+          cells += `<div></div>`;
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const isPast = (year === 2026 && month === 12 && d < 10);
+          const isSelected = currentDormDates.includes(dateStr);
+          cells += `<div class="cal-day ${isPast ? 'past' : ''} ${isSelected ? 'selected' : ''}" onclick="toggleDormDate('${dateStr}')">${d}</div>`;
+        }
+        return `
+          <div class="calendar-month-block">
+            <div class="calendar-month-title">${year}年${month}月</div>
+            <div class="calendar-weekdays">
+              <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+            </div>
+            <div class="calendar-days-wrap">
+              <div class="calendar-watermark">${month}</div>
+              <div class="calendar-days-grid">${cells}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleDormDate(dateStr) {
+      const idx = currentDormDates.indexOf(dateStr);
+      if (idx >= 0) currentDormDates.splice(idx, 1);
+      else currentDormDates.push(dateStr);
+      currentDormDates.sort();
+      renderDormCalendar();
+    }
+
+    function openHandlerPicker() {
+      const counselor = document.getElementById('dm_counselor').value.trim() || appState.profile.counselor;
+      openSheet('选择下一步办理人', [
+        {
+          label: counselor,
+          onClick: () => {
+            const el = document.getElementById('dm_nextHandler');
+            el.textContent = counselor;
+            el.style.color = '#222222';
+            closeSheet();
+          }
+        },
+        {
+          label: '自定义输入办理人...',
+          onClick: () => {
+            closeSheet();
+            showDialog(
+              '输入办理人姓名',
+              `<input id="customHandlerInput" class="dialog-input" placeholder="请输入姓名" />`,
+              [
+                { text: '取消', onClick: closeDialog },
+                {
+                  text: '确定',
+                  primary: true,
+                  onClick: () => {
+                    const v = document.getElementById('customHandlerInput').value.trim();
+                    if (v) {
+                      const el = document.getElementById('dm_nextHandler');
+                      el.textContent = v;
+                      el.style.color = '#222222';
+                    }
+                    closeDialog();
+                  }
+                }
+              ]
+            );
+          }
+        }
+      ]);
+    }
+
+    function saveDormForm(mode) {
+      const handlerVal = document.getElementById('dm_nextHandler').textContent;
+      const record = {
+        id: editingDormId || ('dm_' + Date.now()),
+        studentId: document.getElementById('dm_studentId').value.trim(),
+        name: document.getElementById('dm_name').value.trim(),
+        college: document.getElementById('dm_college').value.trim(),
+        major: document.getElementById('dm_major').value.trim(),
+        className: document.getElementById('dm_className').value.trim(),
+        grade: document.getElementById('dm_grade').value.trim(),
+        phone: document.getElementById('dm_phone').value.trim(),
+        counselor: document.getElementById('dm_counselor').value.trim(),
+        dormBuilding: document.getElementById('dm_dormBuilding').value.trim(),
+        dormRoom: document.getElementById('dm_dormRoom').value.trim(),
+        dormBed: document.getElementById('dm_dormBed').value.trim(),
+        dates: [...currentDormDates],
+        reason: document.getElementById('dm_reason').value.trim(),
+        emergencyName: document.getElementById('dm_emergencyName').value.trim(),
+        emergencyPhone: document.getElementById('dm_emergencyPhone').value.trim(),
+        attachments: [...currentDormAttachments],
+        nextHandler: handlerVal === '请选择' ? '' : handlerVal,
+        status: mode === '草稿' ? '草稿' : (editingDormId ? currentDormStatus : '完成')
+      };
+
+      if (editingDormId) {
+        const idx = appState.dormLeaves.findIndex(x => x.id === editingDormId);
+        if (idx >= 0) appState.dormLeaves[idx] = record;
+      } else {
+        appState.dormLeaves.unshift(record);
+      }
+
+      persistState();
+      showToast(mode === '草稿' ? '已保存草稿' : '提交成功');
+      navigateTo('page-dorm-list');
+    }
+
+    /* ================= 附件上传与预览 ================= */
+    function handleAttachUpload(event, type) {
+      const files = Array.from(event.target.files || []);
+      const targetArr = type === 'academic' ? currentAcademicAttachments : currentDormAttachments;
+      files.forEach(file => {
+        if (targetArr.length >= 9) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+          targetArr.push(e.target.result);
+          renderAttachments(type);
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = '';
+    }
+
+    function renderAttachments(type) {
+      const arr = type === 'academic' ? currentAcademicAttachments : currentDormAttachments;
+      const countEl = document.getElementById(type === 'academic' ? 'ac_attachCount' : 'dm_attachCount');
+      const gridEl = document.getElementById(type === 'academic' ? 'ac_attachPreview' : 'dm_attachPreview');
+      countEl.textContent = arr.length;
+      gridEl.innerHTML = arr.map((src, idx) => `
+        <div class="attach-thumb">
+          <img src="${src}" alt="附件" />
+          <div class="attach-del" onclick="removeAttachment('${type}', ${idx})">×</div>
+        </div>
+      `).join('');
+    }
+
+    function removeAttachment(type, idx) {
+      const arr = type === 'academic' ? currentAcademicAttachments : currentDormAttachments;
+      arr.splice(idx, 1);
+      renderAttachments(type);
+    }
+
+    /* ================= 筛选、选择器、状态修改与删除 ================= */
+    function openFilterSheet(type) {
+      const opts = ['全部', '完成', '审核中', '草稿'];
+      openSheet('筛选状态', opts.map(o => ({
+        label: o,
+        onClick: () => {
+          if (type === 'academic') { academicFilter = o; renderAcademicList(); }
+          else { dormFilter = o; renderDormList(); }
+          closeSheet();
+        }
+      })));
+    }
+
+    function openPicker(elId, options, title) {
+      openSheet(title, options.map(o => ({
+        label: o,
+        onClick: () => {
+          setPickerVal(elId, o);
+          closeSheet();
+        }
+      })));
+    }
+
+    function setPickerVal(elId, val) {
+      const el = document.getElementById(elId);
+      if (val) {
+        el.textContent = val;
+        el.classList.remove('placeholder');
+      } else {
+        el.textContent = '请选择';
+        el.classList.add('placeholder');
+      }
+    }
+
+    function getPickerVal(elId) {
+      const el = document.getElementById(elId);
+      return el.classList.contains('placeholder') ? '' : el.textContent;
+    }
+
+    function openStatusPicker(type) {
+      const statuses = ['完成', '审核中', '草稿'];
+      openSheet('修改审批状态', statuses.map(st => ({
+        label: st,
+        onClick: () => {
+          if (type === 'academic') {
+            currentAcademicStatus = st;
+            document.getElementById('ac_currentStatusText').textContent = st;
+          } else {
+            currentDormStatus = st;
+            document.getElementById('dm_currentStatusText').textContent = st;
+          }
+          closeSheet();
+          showToast('状态已更新，点击提交生效');
+        }
+      })));
+    }
+
+    function confirmDeleteRecord(type) {
+      showDialog(
+        '确认删除',
+        `<div style="text-align:center;color:#666;font-size:14px;">确定要删除这条请假记录吗？</div>`,
+        [
+          { text: '取消', onClick: closeDialog },
+          {
+            text: '删除',
+            danger: true,
+            onClick: () => {
+              if (type === 'academic' && editingAcademicId) {
+                appState.academicLeaves = appState.academicLeaves.filter(x => x.id !== editingAcademicId);
+                persistState();
+                closeDialog();
+                showToast('已删除');
+                navigateTo('page-academic-list');
+              } else if (type === 'dorm' && editingDormId) {
+                appState.dormLeaves = appState.dormLeaves.filter(x => x.id !== editingDormId);
+                persistState();
+                closeDialog();
+                showToast('已删除');
+                navigateTo('page-dorm-list');
+              }
+            }
+          }
+        ]
+      );
+    }
+
+    /* ================= 全局数据编辑中心 ================= */
+    function openGlobalEditor() {
+      const p = appState.profile;
+      document.getElementById('ed_schoolName').value = p.schoolName;
+      document.getElementById('ed_studentId').value = p.studentId;
+      document.getElementById('ed_name').value = p.name;
+      document.getElementById('ed_college').value = p.college;
+      document.getElementById('ed_major').value = p.major;
+      document.getElementById('ed_className').value = p.className;
+      document.getElementById('ed_grade').value = p.grade;
+      document.getElementById('ed_phone').value = p.phone;
+      document.getElementById('ed_counselor').value = p.counselor;
+      document.getElementById('ed_dormBuilding').value = p.dormBuilding;
+      document.getElementById('ed_dormRoom').value = p.dormRoom;
+      document.getElementById('ed_dormBed').value = p.dormBed;
+      document.getElementById('ed_emergencyName').value = p.emergencyName;
+      document.getElementById('ed_emergencyPhone').value = p.emergencyPhone;
+      document.getElementById('editorMask').classList.add('show');
+    }
+
+    function closeGlobalEditor() {
+      document.getElementById('editorMask').classList.remove('show');
+    }
+
+    function saveGlobalEditor() {
+      const p = appState.profile;
+      const oldName = p.name;
+      p.schoolName = document.getElementById('ed_schoolName').value.trim() || p.schoolName;
+      p.studentId = document.getElementById('ed_studentId').value.trim();
+      p.name = document.getElementById('ed_name').value.trim();
+      p.college = document.getElementById('ed_college').value.trim();
+      p.major = document.getElementById('ed_major').value.trim();
+      p.className = document.getElementById('ed_className').value.trim();
+      p.grade = document.getElementById('ed_grade').value.trim();
+      p.phone = document.getElementById('ed_phone').value.trim();
+      p.counselor = document.getElementById('ed_counselor').value.trim();
+      p.dormBuilding = document.getElementById('ed_dormBuilding').value.trim();
+      p.dormRoom = document.getElementById('ed_dormRoom').value.trim();
+      p.dormBed = document.getElementById('ed_dormBed').value.trim();
+      p.emergencyName = document.getElementById('ed_emergencyName').value.trim();
+      p.emergencyPhone = document.getElementById('ed_emergencyPhone').value.trim();
+
+      // 同步更新现有记录里的姓名（如果原本是默认姓名）
+      appState.academicLeaves.forEach(r => {
+        if (r.name === oldName) {
+          r.name = p.name;
+          r.studentId = p.studentId;
+          r.college = p.college;
+          r.major = p.major;
+          r.className = p.className;
+          r.grade = p.grade;
+          r.phone = p.phone;
+        }
+      });
+
+      persistState();
+      renderHome();
+      renderAcademicList();
+      renderDormList();
+      closeGlobalEditor();
+      showToast('全局数据已更新并保存');
+    }
+
+    function resetAllData() {
+      appState = getDefaultState();
+      persistState();
+      renderHome();
+      renderAcademicList();
+      renderDormList();
+      closeGlobalEditor();
+      showToast('已重置为脱敏默认数据');
+    }
+
+    /* ================= 通用 UI 组件函数 ================= */
+    function openSheet(title, options) {
+      document.getElementById('sheetTitle').textContent = title;
+      const body = document.getElementById('sheetOptions');
+      body.innerHTML = '';
+      options.forEach(opt => {
+        const div = document.createElement('div');
+        div.className = 'sheet-option';
+        div.textContent = opt.label;
+        div.onclick = opt.onClick;
+        body.appendChild(div);
+      });
+      document.getElementById('sheetMask').classList.add('show');
+    }
+
+    function closeSheet() {
+      document.getElementById('sheetMask').classList.remove('show');
+    }
+
+    function showDialog(title, contentHtml, buttons) {
+      document.getElementById('dialogTitle').textContent = title;
+      document.getElementById('dialogContent').innerHTML = contentHtml;
+      const footer = document.getElementById('dialogFooter');
+      footer.innerHTML = '';
+      buttons.forEach(btn => {
+        const b = document.createElement('button');
+        b.className = 'dialog-btn' + (btn.primary ? ' dialog-btn-primary' : '') + (btn.danger ? ' dialog-btn-danger' : '');
+        b.textContent = btn.text;
+        b.onclick = btn.onClick;
+        footer.appendChild(b);
+      });
+      document.getElementById('dialogMask').classList.add('show');
+    }
+
+    function closeDialog() {
+      document.getElementById('dialogMask').classList.remove('show');
+    }
+
+    function updateCharCount(inputId, countId) {
+      document.getElementById(countId).textContent = document.getElementById(inputId).value.length;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // 初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      renderHome();
+    });
+  </script>
+</body>
+</html>
