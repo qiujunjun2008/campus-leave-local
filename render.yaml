@@ -2,7 +2,6 @@ services:
   - type: web
     name: campus-leave-local
     runtime: static
-    region: singapore
     buildCommand: ""
     staticPublishPath: .
     headers:
